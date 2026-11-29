@@ -15,6 +15,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   X,
+  Zap,
 } from 'lucide-react';
 import {
   ASSET_MAP,
@@ -24,8 +25,11 @@ import {
   type Timeframe,
 } from '../data/assets';
 import type { ElysiumTelemetry } from '../data/elysium';
+import { submitClosePositionOrder, type LivePosition } from '../data/hyperliquidExec';
+import { THALYS_LINKS } from '../data/links';
 import { PRESET_BASKETS, type BasketConstituent, type BasketDefinition } from '../data/presets';
 import { buildBlueprintJson, encodeBasketState } from '../engine/codec';
+import { buildClosePositionOrder } from '../engine/execution';
 import { optimizeWeights, type OptimizerStrategy } from '../engine/optimizer';
 import {
   buildBenchmarkSeries,
@@ -33,8 +37,10 @@ import {
   buildSyntheticNav,
   computeBasketMetrics,
 } from '../engine/quant';
+import type { WalletState } from '../hooks/useWallet';
 import { AddAssetModal } from './AddAssetModal';
 import { AssetChip } from './BrandMark';
+import { ExecuteBasketModal } from './ExecuteBasketModal';
 import { fmtCompactUsd, fmtPct, fmtPrice, fmtSignedPct, fmtUsd } from './format';
 import { NavChart } from './NavChart';
 
@@ -47,6 +53,7 @@ interface ComposerViewProps {
   ensureCandles: (tickers: string[], timeframe: Timeframe) => Promise<void>;
   telemetry: ElysiumTelemetry;
   onSaveBasket: (basket: BasketDefinition) => void;
+  wallet: WalletState;
 }
 
 type BenchmarkOpt = 'none' | 'SP500' | 'BTC';
@@ -61,6 +68,7 @@ export function ComposerView({
   ensureCandles,
   telemetry,
   onSaveBasket,
+  wallet,
 }: ComposerViewProps) {
   const [timeframe, setTimeframe] = useState<Timeframe>('7D');
   const [benchmark, setBenchmark] = useState<BenchmarkOpt>('SP500');
@@ -68,6 +76,8 @@ export function ComposerView({
   const [capitalUsd, setCapitalUsd] = useState<number>(10_000);
   const [showLegs, setShowLegs] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const [execModalOpen, setExecModalOpen] = useState(false);
+  const [closingCoin, setClosingCoin] = useState<string | null>(null);
   const [lastStrategy, setLastStrategy] = useState<OptimizerStrategy | null>(null);
   const [rationale, setRationale] = useState<string[]>([]);
   const [toast, setToast] = useState<string | null>(null);
@@ -244,6 +254,42 @@ export function ComposerView({
     a.click();
     URL.revokeObjectURL(url);
     showToast('Rebalance Blueprint JSON exported');
+  }
+
+  async function handleClosePosition(pos: LivePosition) {
+    if (!wallet.agentKey) {
+      const ok = await wallet.authorizeSession();
+      if (!ok) return;
+    }
+    const meta = wallet.execMeta[pos.ticker];
+    const markPx = contexts[pos.ticker]?.markPx ?? pos.entryPx;
+    if (!meta || !markPx || !wallet.agentKey) {
+      showToast(`Missing live market metadata for ${pos.ticker}`);
+      return;
+    }
+    setClosingCoin(pos.coin);
+    try {
+      const order = buildClosePositionOrder({
+        coin: pos.coin,
+        szi: pos.szi,
+        markPx,
+        meta,
+      });
+      const builderAddr = THALYS_LINKS.hyperliquidBuilderAddress;
+      const builder = /^0x[a-fA-F0-9]{40}$/.test(builderAddr)
+        ? {
+            b: builderAddr.toLowerCase() as `0x${string}`,
+            f: THALYS_LINKS.hyperliquidBuilderFeeTenthsBps,
+          }
+        : undefined;
+      const msg = await submitClosePositionOrder(wallet.agentKey, order, builder);
+      showToast(`${pos.ticker}: ${msg}`);
+      await wallet.refreshAccount();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : `Failed to close ${pos.ticker}`);
+    } finally {
+      setClosingCoin(null);
+    }
   }
 
   return (
@@ -879,10 +925,19 @@ export function ComposerView({
             <div className="mt-4 space-y-2">
               <button
                 type="button"
-                onClick={handleCopyShareUrl}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#D4B475] py-2.5 text-xs font-semibold text-[#07080A] transition hover:bg-[#E7CE98]"
+                onClick={() => setExecModalOpen(true)}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#D4B475] py-3 text-xs font-semibold text-[#07080A] shadow-[0_0_24px_rgba(212,180,117,0.22)] transition hover:bg-[#EAD29E]"
               >
-                <Share2 className="h-3.5 w-3.5" />
+                <Zap className="h-3.5 w-3.5" />
+                Execute Basket Live (Non-Custodial)
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCopyShareUrl}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/[0.12] bg-[#141720] py-2.5 text-xs font-medium text-[#F3F1EC] transition hover:border-[#D4B475]/45"
+              >
+                <Share2 className="h-3.5 w-3.5 text-[#D4B475]" />
                 Copy Shareable Basket URL
               </button>
 
@@ -906,15 +961,104 @@ export function ComposerView({
               </div>
 
               <div className="flex items-center gap-2 rounded-xl border border-white/[0.06] bg-[#090B0F] px-3 py-2 text-[10px] text-[#B8C0CE]">
-                <Shield className="h-3.5 w-3.5 shrink-0 text-[#D4B475]" />
+                <Shield className="h-3.5 w-3.5 shrink-0 text-[#34D399]" />
                 <span>
-                  V2 On-Chain Mint via Elysium <span className="font-mono text-[#F3F1EC]">EL1Read/EL1Write</span> vaults coming next.
+                  100% Non-Custodial via Hyperliquid Builder Codes · V2 Elysium{' '}
+                  <span className="font-mono text-[#F3F1EC]">EL1Read/EL1Write</span> Vaults next.
                 </span>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Live Connected Hyperliquid & HIP-3 Open Positions */}
+      {wallet.address && wallet.hlAccount && wallet.hlAccount.positions.length > 0 && (
+        <div className="mt-6 rounded-2xl border border-white/[0.08] bg-[#0E1118] p-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-semibold text-[#F5F3EE]">
+                Live Hyperliquid &amp; HIP-3 Positions
+              </h3>
+              <p className="font-mono text-[11px] text-[#98A1B2]">
+                Account Equity {fmtUsd(wallet.hlAccount.accountValueUsd)} · Margin Used{' '}
+                {fmtUsd(wallet.hlAccount.totalMarginUsedUsd)}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => wallet.refreshAccount()}
+              className="rounded-lg border border-white/[0.08] bg-[#141720] px-3 py-1 font-mono text-[11px] text-[#B8C0CE] hover:text-[#F5F3EE]"
+            >
+              Refresh
+            </button>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[600px] text-left font-mono text-xs">
+              <thead>
+                <tr className="border-b border-white/[0.07] text-[10px] uppercase text-[#98A1B2]">
+                  <th className="py-2">Asset</th>
+                  <th className="py-2">Side</th>
+                  <th className="py-2 text-right">Size</th>
+                  <th className="py-2 text-right">Entry Px</th>
+                  <th className="py-2 text-right">Position Value</th>
+                  <th className="py-2 text-right">Unrealized PnL</th>
+                  <th className="py-2 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.05]">
+                {wallet.hlAccount.positions.map((pos) => (
+                  <tr key={pos.coin}>
+                    <td className="py-2.5 font-semibold text-[#F5F3EE]">
+                      {pos.ticker}{' '}
+                      <span className="text-[10px] uppercase text-[#98A1B2]">({pos.venue})</span>
+                    </td>
+                    <td className="py-2.5">
+                      <span
+                        className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                          pos.szi > 0
+                            ? 'bg-[#34D399]/15 text-[#34D399]'
+                            : 'bg-[#F87171]/15 text-[#F87171]'
+                        }`}
+                      >
+                        {pos.szi > 0 ? 'LONG' : 'SHORT'} {pos.leverage}×
+                      </span>
+                    </td>
+                    <td className="py-2.5 text-right tabular-nums text-[#F5F3EE]">
+                      {Math.abs(pos.szi)}
+                    </td>
+                    <td className="py-2.5 text-right tabular-nums text-[#B8C0CE]">
+                      {fmtPrice(pos.entryPx)}
+                    </td>
+                    <td className="py-2.5 text-right tabular-nums text-[#F5F3EE]">
+                      {fmtUsd(pos.positionValueUsd)}
+                    </td>
+                    <td
+                      className={`py-2.5 text-right tabular-nums font-semibold ${
+                        pos.unrealizedPnlUsd >= 0 ? 'text-[#34D399]' : 'text-[#F87171]'
+                      }`}
+                    >
+                      {pos.unrealizedPnlUsd >= 0 ? '+' : '-'}
+                      {fmtUsd(Math.abs(pos.unrealizedPnlUsd))}
+                    </td>
+                    <td className="py-2.5 text-right">
+                      <button
+                        type="button"
+                        disabled={closingCoin === pos.coin}
+                        onClick={() => handleClosePosition(pos)}
+                        className="rounded-lg border border-[#F87171]/40 bg-[#F87171]/12 px-2.5 py-1 text-[10px] font-semibold text-[#F87171] transition hover:bg-[#F87171]/25 disabled:opacity-50"
+                      >
+                        {closingCoin === pos.coin ? 'Closing…' : 'Close'}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {/* Add Stock / Crypto Modal */}
       <AddAssetModal
@@ -923,6 +1067,16 @@ export function ComposerView({
         selectedTickers={basket.constituents.map((c) => c.ticker)}
         contexts={contexts}
         onToggleTicker={handleToggleTicker}
+      />
+
+      {/* Non-Custodial Live Execution Modal */}
+      <ExecuteBasketModal
+        open={execModalOpen}
+        onClose={() => setExecModalOpen(false)}
+        basket={basket}
+        capitalUsd={capitalUsd}
+        contexts={contexts}
+        wallet={wallet}
       />
     </motion.div>
   );

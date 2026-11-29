@@ -4,6 +4,7 @@ import { PRESET_BASKETS, type BasketDefinition } from './data/presets';
 import { decodeBasketState } from './engine/codec';
 import { useElysiumTelemetry } from './hooks/useElysiumTelemetry';
 import { useMarketData } from './hooks/useMarketData';
+import { useWallet } from './hooks/useWallet';
 import { ComposerView } from './ui/ComposerView';
 import { DiscoverView } from './ui/DiscoverView';
 import { OverviewView } from './ui/OverviewView';
@@ -58,6 +59,7 @@ export function App() {
 
   const market = useMarketData();
   const telemetry = useElysiumTelemetry();
+  const wallet = useWallet();
 
   // Preload 7D candles for all preset baskets + benchmarks so Overview & Discover sparklines are immediately live
   useEffect(() => {
@@ -129,6 +131,7 @@ export function App() {
           telemetry={telemetry}
           contexts={market.contexts}
           onSelectTicker={handleSelectTickerFromTape}
+          wallet={wallet}
         />
 
         <main>
@@ -182,6 +185,7 @@ export function App() {
               ensureCandles={market.ensureCandles}
               telemetry={telemetry}
               onSaveBasket={handleSaveBasket}
+              wallet={wallet}
             />
           )}
         </main>

@@ -49,11 +49,11 @@ const FAQS = [
   },
   {
     q: 'How does the Thalys token align with protocol growth?',
-    a: 'V1 is an open, non-custodial composer and quant simulator live from day one. In V2 Smart Basket Vaults, transparent micro-fees (0.15% rebalance, 0.50% annual streaming) route 50% to Thalys Buyback & Burn, 30% to Real Yield in kHYPE/USDC for staked Thalys holders, and 20% to Curator Bounties & Treasury—plus Verified Basket Curators earn a 20% fee share on vaults they publish.',
+    a: 'Live multi-leg basket execution routes directly through Hyperliquid & HIP-3 Builder Codes (0.05% non-custodial builder fee paid in USDC to protocol treasury). Protocol revenue from live builder execution and upcoming V2 Elysium Smart Basket Vaults routes 50% to Thalys Buyback & Burn, 30% to Real Yield in kHYPE/USDC for staked holders, and 20% to Curator Bounties & Treasury—plus Verified Basket Curators earn a 20% fee share.',
   },
   {
-    q: 'Does V1 custody funds or require connecting a wallet?',
-    a: 'No. V1 is completely non-custodial and permissionless—you can compose, live-backtest, optimize, share via URL, and export rebalance blueprints immediately without signing any transaction. Wallet connection and audited Smart Basket Vaults ship in V2.',
+    q: 'Is live basket execution non-custodial?',
+    a: 'Yes—100% non-custodial. You can explore, backtest, and optimize without connecting a wallet. When you execute live, your main wallet signs a one-time ApproveAgent + ApproveBuilderFee authorization creating an ephemeral browser-only session signer that can place/close Hyperliquid & HIP-3 orders directly in your own account but can never withdraw or transfer your funds.',
   },
 ];
 

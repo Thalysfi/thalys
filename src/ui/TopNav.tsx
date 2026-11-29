@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Activity, ArrowUpRight, ChevronDown, Layers } from 'lucide-react';
+import { Activity, ChevronDown, LogOut, PlusCircle, ShieldCheck, Wallet } from 'lucide-react';
 import { ASSET_MAP, TAPE_TICKERS, type AssetMarketCtx } from '../data/assets';
 import type { ElysiumTelemetry } from '../data/elysium';
-import { THALYS_LINKS } from '../data/links';
+import type { WalletState } from '../hooks/useWallet';
 import { BrandMark } from './BrandMark';
-import { fmtPrice, fmtSignedPct } from './format';
+import { fmtPrice, fmtSignedPct, fmtUsd } from './format';
 
 export type AppView = 'overview' | 'discover' | 'composer';
 
@@ -15,6 +15,7 @@ interface TopNavProps {
   telemetry: ElysiumTelemetry;
   contexts: Record<string, AssetMarketCtx>;
   onSelectTicker: (ticker: string) => void;
+  wallet: WalletState;
 }
 
 const NAV_ITEMS: Array<{ id: AppView; label: string; mobileLabel?: string }> = [
@@ -29,8 +30,10 @@ export function TopNav({
   telemetry,
   contexts,
   onSelectTicker,
+  wallet,
 }: TopNavProps) {
   const [telemetryOpen, setTelemetryOpen] = useState(false);
+  const [walletOpen, setWalletOpen] = useState(false);
 
   const tapeItems = TAPE_TICKERS.map((ticker) => ({
     ticker,
@@ -91,12 +94,15 @@ export function TopNav({
           })}
         </nav>
 
-        {/* Right: Elysium Live Telemetry Pill + Launch CTA */}
+        {/* Right: Elysium Live Telemetry Pill + Non-Custodial Wallet */}
         <div className="relative flex items-center gap-2.5">
           <button
             type="button"
-            onClick={() => setTelemetryOpen((o) => !o)}
-            className="hidden items-center gap-2 rounded-full border border-white/[0.08] bg-[#0E1015] px-3 py-1.5 font-mono text-[11px] text-[#F3F1EC] transition hover:border-[#34D399]/35 md:flex"
+            onClick={() => {
+              setWalletOpen(false);
+              setTelemetryOpen((o) => !o);
+            }}
+            className="hidden items-center gap-2 rounded-full border border-white/[0.08] bg-[#0E1015] px-3 py-1.5 font-mono text-[11px] text-[#F3F1EC] transition hover:border-[#34D399]/35 lg:flex"
           >
             <span className="relative flex h-2 w-2">
               <span
@@ -119,26 +125,108 @@ export function TopNav({
             <ChevronDown className="h-3 w-3 text-[#B8C0CE]" />
           </button>
 
-          {view !== 'composer' ? (
+          {wallet.address ? (
             <button
               type="button"
-              onClick={() => onNavigate('composer')}
-              className="hidden items-center gap-1.5 rounded-full bg-[#D4B475] px-4 py-1.5 text-xs font-semibold text-[#07080A] transition hover:bg-[#E7CE98] sm:inline-flex"
+              onClick={() => {
+                setTelemetryOpen(false);
+                setWalletOpen((o) => !o);
+              }}
+              className="hidden items-center gap-2 rounded-full border border-[#D4B475]/40 bg-[#D4B475]/12 px-3.5 py-1.5 font-mono text-xs font-medium text-[#EAD29E] transition hover:bg-[#D4B475]/20 sm:inline-flex"
             >
-              <Layers className="h-3.5 w-3.5" />
-              <span>Open Composer</span>
+              <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
+              <span>
+                {wallet.address.slice(0, 6)}…{wallet.address.slice(-4)}
+              </span>
+              <ChevronDown className="h-3 w-3" />
             </button>
           ) : (
-            <a
-              href={THALYS_LINKS.montraLaunchpadUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="hidden items-center gap-1 rounded-full border border-[#D4B475]/35 bg-[#D4B475]/10 px-3.5 py-1.5 text-xs font-medium text-[#D4B475] transition hover:bg-[#D4B475]/20 sm:inline-flex"
+            <button
+              type="button"
+              onClick={() => wallet.connect()}
+              disabled={wallet.connecting}
+              className="hidden items-center gap-1.5 rounded-full bg-[#D4B475] px-4 py-1.5 text-xs font-semibold text-[#07080A] transition hover:bg-[#EAD29E] disabled:opacity-60 sm:inline-flex"
             >
-              <span>Montra</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
+              <Wallet className="h-3.5 w-3.5" />
+              <span>{wallet.connecting ? 'Connecting…' : 'Connect Wallet'}</span>
+            </button>
           )}
+
+          {/* Connected Wallet Popover */}
+          <AnimatePresence>
+            {walletOpen && wallet.address && (
+              <motion.div
+                initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                transition={{ duration: 0.16 }}
+                className="absolute right-0 top-12 z-50 w-72 rounded-2xl border border-white/[0.1] bg-[#0E1118]/95 p-4 shadow-2xl backdrop-blur-xl"
+              >
+                <div className="flex items-center justify-between border-b border-white/[0.07] pb-2.5">
+                  <span className="font-mono text-xs font-semibold text-[#F5F3EE]">
+                    {wallet.address.slice(0, 6)}…{wallet.address.slice(-4)}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#34D399]/15 px-2 py-0.5 font-mono text-[10px] text-[#34D399]">
+                    <ShieldCheck className="h-3 w-3" />
+                    {wallet.agentKey ? 'Session Ready' : 'Read-Only'}
+                  </span>
+                </div>
+
+                <dl className="mt-3 space-y-2 font-mono text-xs">
+                  <div className="flex justify-between">
+                    <dt className="text-[#98A1B2]">HL Account Equity</dt>
+                    <dd className="tabular-nums text-[#F5F3EE]">
+                      {wallet.hlAccount ? fmtUsd(wallet.hlAccount.accountValueUsd) : '—'}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-[#98A1B2]">Open Positions</dt>
+                    <dd className="tabular-nums text-[#EAD29E]">
+                      {wallet.hlAccount ? wallet.hlAccount.positions.length : 0}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-[#98A1B2]">Elysium HYPE</dt>
+                    <dd className="tabular-nums text-[#F5F3EE]">
+                      {wallet.elysiumBalances.hypeBalance !== null
+                        ? `${wallet.elysiumBalances.hypeBalance.toFixed(3)} HYPE`
+                        : '—'}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-[#98A1B2]">Elysium kHYPE</dt>
+                    <dd className="tabular-nums text-[#34D399]">
+                      {wallet.elysiumBalances.kHypeBalance !== null
+                        ? `${wallet.elysiumBalances.kHypeBalance.toFixed(3)} kHYPE`
+                        : '—'}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="mt-4 space-y-2 border-t border-white/[0.07] pt-3">
+                  <button
+                    type="button"
+                    onClick={() => wallet.addElysiumChain()}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/[0.1] bg-[#141720] py-2 font-mono text-[11px] text-[#F5F3EE] transition hover:border-[#D4B475]/45"
+                  >
+                    <PlusCircle className="h-3.5 w-3.5 text-[#34D399]" />
+                    Add / Switch Elysium 99901
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      wallet.disconnect();
+                      setWalletOpen(false);
+                    }}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/[0.08] py-1.5 font-mono text-[11px] text-[#B8C0CE] transition hover:border-[#F87171]/40 hover:text-[#F87171]"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    Disconnect
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Elysium Telemetry Popover */}
           <AnimatePresence>

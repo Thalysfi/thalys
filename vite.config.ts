@@ -17,6 +17,7 @@ export default defineConfig({
           'vendor-react': ['react', 'react-dom'],
           'vendor-motion': ['framer-motion'],
           'vendor-viem': ['viem'],
+          'vendor-hl': ['@nktkas/hyperliquid'],
         },
       },
     },

@@ -11,6 +11,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@nktkas/hyperliquid": "^0.33.3",
     "framer-motion": "^12.6.0",
     "lucide-react": "^0.487.0",
     "react": "^19.1.0",

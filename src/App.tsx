@@ -143,6 +143,7 @@ export function App() {
                 setView('discover');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
+              onSelectAsset={handleSelectTickerFromTape}
             />
           )}
 

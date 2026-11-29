@@ -99,7 +99,7 @@ export function DiscoverView({
                 className={`flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium transition ${
                   active
                     ? 'bg-white/[0.09] text-[#F3F1EC]'
-                    : 'text-[#949BA8] hover:text-[#F3F1EC]'
+                    : 'text-[#B8C0CE] hover:text-[#F3F1EC]'
                 }`}
               >
                 <span>{item.label}</span>
@@ -112,13 +112,13 @@ export function DiscoverView({
         </div>
 
         <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#5F6673]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#98A1B2]" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search name, ticker, NVDA, ANT…"
-            className="w-full rounded-xl border border-white/[0.08] bg-[#0E1015] py-2 pl-9 pr-3 text-xs text-[#F3F1EC] placeholder-[#5F6673] focus:border-[#D4B475]/45 focus:outline-none"
+            className="w-full rounded-xl border border-white/[0.08] bg-[#0E1015] py-2 pl-9 pr-3 text-xs text-[#F3F1EC] placeholder-[#98A1B2] focus:border-[#D4B475]/45 focus:outline-none"
           />
         </div>
       </div>
@@ -128,7 +128,7 @@ export function DiscoverView({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left">
             <thead>
-              <tr className="border-b border-white/[0.06] font-mono text-[10px] uppercase tracking-wider text-[#5F6673]">
+              <tr className="border-b border-white/[0.06] font-mono text-[10px] uppercase tracking-wider text-[#98A1B2]">
                 <th className="px-5 py-3.5">Basket &amp; Narrative</th>
                 <th className="px-4 py-3.5">Constituents</th>
                 <th className="px-4 py-3.5 text-right">Underlying OI</th>
@@ -155,7 +155,7 @@ export function DiscoverView({
                           className={`rounded px-1.5 py-0.5 font-mono text-[9px] uppercase ${
                             isBasis
                               ? 'bg-[#D4B475]/15 text-[#D4B475]'
-                              : 'bg-white/[0.06] text-[#949BA8]'
+                              : 'bg-white/[0.06] text-[#B8C0CE]'
                           }`}
                         >
                           {isBasis ? '1× Basis' : 'Long'}
@@ -169,7 +169,7 @@ export function DiscoverView({
                       <p className="mt-1 text-sm font-semibold text-[#F3F1EC] group-hover:text-[#D4B475]">
                         {basket.name}
                       </p>
-                      <p className="mt-0.5 max-w-xs truncate text-[11px] text-[#949BA8]">
+                      <p className="mt-0.5 max-w-xs truncate text-[11px] text-[#B8C0CE]">
                         {basket.narrative}
                       </p>
                     </td>
@@ -180,12 +180,12 @@ export function DiscoverView({
                           <AssetChip key={c.ticker} ticker={c.ticker} size="sm" />
                         ))}
                         {basket.constituents.length > 5 && (
-                          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-white/10 bg-[#141720] font-mono text-[9px] text-[#949BA8]">
+                          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-white/10 bg-[#141720] font-mono text-[9px] text-[#B8C0CE]">
                             +{basket.constituents.length - 5}
                           </span>
                         )}
                       </div>
-                      <p className="mt-1.5 font-mono text-[10px] text-[#5F6673]">
+                      <p className="mt-1.5 font-mono text-[10px] text-[#98A1B2]">
                         {basket.constituents.map((c) => `${c.ticker} ${c.weight}%`).join(' · ')}
                       </p>
                     </td>
@@ -216,7 +216,7 @@ export function DiscoverView({
                           >
                             {fmtSignedPct(metrics.periodReturnPct)}
                           </p>
-                          <p className="text-[10px] text-[#949BA8]">
+                          <p className="text-[10px] text-[#B8C0CE]">
                             Carry {fmtSignedPct(metrics.netCarryApyPct, 1)}
                           </p>
                         </div>
@@ -233,7 +233,7 @@ export function DiscoverView({
                               onDeleteSaved(basket.id);
                             }}
                             title="Delete saved basket"
-                            className="rounded-lg p-1.5 text-[#5F6673] transition hover:bg-[#F87171]/15 hover:text-[#F87171]"
+                            className="rounded-lg p-1.5 text-[#98A1B2] transition hover:bg-[#F87171]/15 hover:text-[#F87171]"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -249,7 +249,7 @@ export function DiscoverView({
 
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-5 py-12 text-center font-mono text-xs text-[#949BA8]">
+                  <td colSpan={6} className="px-5 py-12 text-center font-mono text-xs text-[#B8C0CE]">
                     No baskets match &ldquo;{query}&rdquo;.
                   </td>
                 </tr>

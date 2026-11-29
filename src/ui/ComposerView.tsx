@@ -264,7 +264,7 @@ export function ComposerView({
       {/* Quick Preset Bar */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-[#5F6673]">
+          <span className="font-mono text-[10px] uppercase tracking-wider text-[#98A1B2]">
             Presets:
           </span>
           {PRESET_BASKETS.map((p) => {
@@ -281,7 +281,7 @@ export function ComposerView({
                 className={`rounded-full px-3 py-1 font-mono text-[11px] transition ${
                   active
                     ? 'border border-[#D4B475]/50 bg-[#D4B475]/15 text-[#D4B475]'
-                    : 'border border-white/[0.07] bg-[#0E1015] text-[#949BA8] hover:text-[#F3F1EC]'
+                    : 'border border-white/[0.07] bg-[#0E1015] text-[#B8C0CE] hover:text-[#F3F1EC]'
                 }`}
               >
                 {p.ticker}
@@ -311,7 +311,7 @@ export function ComposerView({
                   ? m.id === 'basis'
                     ? 'bg-[#D4B475] text-[#07080A]'
                     : 'bg-[#F3F1EC] text-[#07080A]'
-                  : 'text-[#949BA8] hover:text-[#F3F1EC]'
+                  : 'text-[#B8C0CE] hover:text-[#F3F1EC]'
               }`}
             >
               {m.label}
@@ -340,7 +340,7 @@ export function ComposerView({
                     }
                     className="w-28 rounded-lg border border-white/[0.08] bg-[#090B0F] px-2 py-0.5 font-mono text-xs font-semibold text-[#D4B475] focus:border-[#D4B475]/50 focus:outline-none"
                   />
-                  <span className="rounded bg-white/[0.05] px-2 py-0.5 font-mono text-[10px] text-[#949BA8]">
+                  <span className="rounded bg-white/[0.05] px-2 py-0.5 font-mono text-[10px] text-[#B8C0CE]">
                     {basket.constituents.length} Assets
                   </span>
                 </div>
@@ -367,7 +367,7 @@ export function ComposerView({
                     {fmtSignedPct(metrics.periodReturnPct)} ({timeframe})
                   </span>
                 </div>
-                <p className="mt-0.5 text-[11px] text-[#949BA8]">
+                <p className="mt-0.5 text-[11px] text-[#B8C0CE]">
                   {basket.mode === 'basis'
                     ? `Net 1× Capital APY ${fmtSignedPct(metrics.netCarryApyPct, 1)} · Gross ${fmtSignedPct(metrics.grossFundingApyPct, 1)}`
                     : `Net Funding Carry ${fmtSignedPct(metrics.netCarryApyPct, 1)} APY`}
@@ -386,7 +386,7 @@ export function ComposerView({
                     className={`rounded-md px-2.5 py-1 transition ${
                       timeframe === tf
                         ? 'bg-white/[0.1] font-semibold text-[#F3F1EC]'
-                        : 'text-[#949BA8] hover:text-[#F3F1EC]'
+                        : 'text-[#B8C0CE] hover:text-[#F3F1EC]'
                     }`}
                   >
                     {tf}
@@ -396,7 +396,7 @@ export function ComposerView({
 
               {basket.mode === 'long' && (
                 <div className="inline-flex items-center gap-1 rounded-lg border border-white/[0.07] bg-[#090B0F] p-0.5 font-mono text-[10px]">
-                  <span className="px-2 text-[#5F6673]">BENCHMARK</span>
+                  <span className="px-2 text-[#98A1B2]">BENCHMARK</span>
                   {(
                     [
                       { id: 'none' as BenchmarkOpt, label: 'Off' },
@@ -411,7 +411,7 @@ export function ComposerView({
                       className={`rounded-md px-2 py-1 transition ${
                         benchmark === b.id
                           ? 'bg-[#D4B475]/20 font-medium text-[#D4B475]'
-                          : 'text-[#949BA8] hover:text-[#F3F1EC]'
+                          : 'text-[#B8C0CE] hover:text-[#F3F1EC]'
                       }`}
                     >
                       {b.label}
@@ -441,7 +441,7 @@ export function ComposerView({
                   className={`rounded-md px-3 py-1 transition ${
                     tableTab === 'exposure'
                       ? 'bg-white/[0.1] font-medium text-[#F3F1EC]'
-                      : 'text-[#949BA8] hover:text-[#F3F1EC]'
+                      : 'text-[#B8C0CE] hover:text-[#F3F1EC]'
                   }`}
                 >
                   Exposure &amp; Weights
@@ -452,7 +452,7 @@ export function ComposerView({
                   className={`rounded-md px-3 py-1 transition ${
                     tableTab === 'funding'
                       ? 'bg-white/[0.1] font-medium text-[#F3F1EC]'
-                      : 'text-[#949BA8] hover:text-[#F3F1EC]'
+                      : 'text-[#B8C0CE] hover:text-[#F3F1EC]'
                   }`}
                 >
                   Funding &amp; OI
@@ -463,7 +463,7 @@ export function ComposerView({
                 <button
                   type="button"
                   onClick={handleEqualWeight}
-                  className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#141720] px-2.5 py-1.5 font-mono text-[11px] text-[#949BA8] transition hover:text-[#F3F1EC]"
+                  className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#141720] px-2.5 py-1.5 font-mono text-[11px] text-[#B8C0CE] transition hover:text-[#F3F1EC]"
                 >
                   <Equal className="h-3 w-3" />
                   Equal
@@ -518,7 +518,7 @@ export function ComposerView({
                           <span className="font-mono text-xs font-semibold text-[#F3F1EC]">
                             {item.ticker}
                           </span>
-                          <span className="rounded bg-white/[0.05] px-1.5 py-0.5 font-mono text-[9px] uppercase text-[#5F6673]">
+                          <span className="rounded bg-white/[0.05] px-1.5 py-0.5 font-mono text-[9px] uppercase text-[#98A1B2]">
                             {meta?.venue ?? 'hip-3'}
                           </span>
                           {suppressedNegCarry && (
@@ -527,7 +527,7 @@ export function ComposerView({
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-[#949BA8]">{meta?.name ?? item.ticker}</p>
+                        <p className="text-[11px] text-[#B8C0CE]">{meta?.name ?? item.ticker}</p>
                       </div>
                     </div>
 
@@ -553,7 +553,7 @@ export function ComposerView({
                               onChange={(e) => updateWeight(item.ticker, Number(e.target.value))}
                               className="w-9 bg-transparent text-right tabular-nums text-[#F3F1EC] focus:outline-none"
                             />
-                            <span className="ml-0.5 text-[#5F6673]">%</span>
+                            <span className="ml-0.5 text-[#98A1B2]">%</span>
                           </div>
                         </div>
 
@@ -573,7 +573,7 @@ export function ComposerView({
                       /* Funding & OI Tab */
                       <div className="grid flex-1 grid-cols-3 gap-3 text-right font-mono text-xs tabular-nums">
                         <div>
-                          <p className="text-[10px] text-[#5F6673]">Perp Funding</p>
+                          <p className="text-[10px] text-[#98A1B2]">Perp Funding</p>
                           <p
                             className={
                               (ctx?.annualizedFundingPct ?? 0) >= 0
@@ -585,7 +585,7 @@ export function ComposerView({
                           </p>
                         </div>
                         <div>
-                          <p className="text-[10px] text-[#5F6673]">
+                          <p className="text-[10px] text-[#98A1B2]">
                             {basket.mode === 'basis' ? '1× Net Yield' : 'Long Carry'}
                           </p>
                           <p
@@ -597,7 +597,7 @@ export function ComposerView({
                           </p>
                         </div>
                         <div>
-                          <p className="text-[10px] text-[#5F6673]">Open Interest</p>
+                          <p className="text-[10px] text-[#98A1B2]">Open Interest</p>
                           <p className="text-[#F3F1EC]">{fmtCompactUsd(ctx?.openInterestUsd)}</p>
                         </div>
                       </div>
@@ -613,7 +613,7 @@ export function ComposerView({
                           ? 'Minimum 2 constituents required'
                           : `Remove ${item.ticker}`
                       }
-                      className="rounded-lg p-1.5 text-[#5F6673] transition hover:bg-white/[0.06] hover:text-[#F87171] disabled:cursor-not-allowed disabled:opacity-30"
+                      className="rounded-lg p-1.5 text-[#98A1B2] transition hover:bg-white/[0.06] hover:text-[#F87171] disabled:cursor-not-allowed disabled:opacity-30"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -633,13 +633,13 @@ export function ComposerView({
                 <SlidersHorizontal className="h-3.5 w-3.5 text-[#D4B475]" />
                 Capital &amp; Risk Simulator
               </span>
-              <span className="font-mono text-[10px] text-[#949BA8]">
+              <span className="font-mono text-[10px] text-[#B8C0CE]">
                 {basket.mode === 'basis' ? '1× Unlevered 50/50' : '1× Spot-Equiv'}
               </span>
             </div>
 
             <div className="mt-3 flex items-center rounded-xl border border-white/[0.09] bg-[#090B0F] px-3 py-2.5">
-              <span className="font-mono text-sm text-[#5F6673]">$</span>
+              <span className="font-mono text-sm text-[#98A1B2]">$</span>
               <input
                 type="number"
                 min={100}
@@ -649,7 +649,7 @@ export function ComposerView({
                 onChange={(e) => setCapitalUsd(Math.max(0, Number(e.target.value)))}
                 className="ml-1.5 w-full bg-transparent font-mono text-base font-semibold tabular-nums text-[#F3F1EC] focus:outline-none"
               />
-              <span className="font-mono text-[11px] text-[#5F6673]">USDC</span>
+              <span className="font-mono text-[11px] text-[#98A1B2]">USDC</span>
             </div>
 
             <div className="mt-2 grid grid-cols-4 gap-1.5 font-mono text-[11px]">
@@ -661,7 +661,7 @@ export function ComposerView({
                   className={`rounded-lg border py-1 transition ${
                     capitalUsd === amt
                       ? 'border-[#D4B475]/50 bg-[#D4B475]/15 text-[#D4B475]'
-                      : 'border-white/[0.06] bg-[#090B0F] text-[#949BA8] hover:text-[#F3F1EC]'
+                      : 'border-white/[0.06] bg-[#090B0F] text-[#B8C0CE] hover:text-[#F3F1EC]'
                   }`}
                 >
                   ${amt >= 1000 ? `${amt / 1000}K` : amt}
@@ -672,7 +672,7 @@ export function ComposerView({
             {/* Mode-Honest KPI Grid */}
             <div className="mt-4 grid grid-cols-2 gap-2.5">
               <div className="rounded-xl border border-white/[0.06] bg-[#090B0F] p-3">
-                <p className="font-mono text-[10px] text-[#5F6673]">
+                <p className="font-mono text-[10px] text-[#98A1B2]">
                   Est. {timeframe} P&amp;L
                 </p>
                 <p
@@ -686,7 +686,7 @@ export function ComposerView({
               </div>
 
               <div className="rounded-xl border border-white/[0.06] bg-[#090B0F] p-3">
-                <p className="font-mono text-[10px] text-[#5F6673]">
+                <p className="font-mono text-[10px] text-[#98A1B2]">
                   {basket.mode === 'basis' ? 'Net 1× Capital APY' : 'Net Funding Carry'}
                 </p>
                 <p
@@ -701,18 +701,18 @@ export function ComposerView({
               {basket.mode === 'long' ? (
                 <>
                   <div className="rounded-xl border border-white/[0.06] bg-[#090B0F] p-3">
-                    <p className="font-mono text-[10px] text-[#5F6673]">Annualized Vol</p>
+                    <p className="font-mono text-[10px] text-[#98A1B2]">Annualized Vol</p>
                     <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-[#F3F1EC]">
                       {fmtPct(metrics.annualizedVolPct, 1)}
                     </p>
                   </div>
                   <div className="rounded-xl border border-white/[0.06] bg-[#090B0F] p-3">
-                    <p className="font-mono text-[10px] text-[#5F6673]">
+                    <p className="font-mono text-[10px] text-[#98A1B2]">
                       Max DD / Sharpe
                     </p>
                     <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-[#F3F1EC]">
                       <span className="text-[#F87171]">{fmtPct(metrics.maxDrawdownPct, 1)}</span>
-                      <span className="mx-1 text-[#5F6673]">·</span>
+                      <span className="mx-1 text-[#98A1B2]">·</span>
                       <span>
                         {metrics.sharpeProxy !== null ? metrics.sharpeProxy.toFixed(2) : '—'}
                       </span>
@@ -722,7 +722,7 @@ export function ComposerView({
               ) : (
                 <>
                   <div className="rounded-xl border border-white/[0.06] bg-[#090B0F] p-3">
-                    <p className="font-mono text-[10px] text-[#5F6673]">
+                    <p className="font-mono text-[10px] text-[#98A1B2]">
                       Unhedged Spot Vol
                     </p>
                     <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-[#F3F1EC]">
@@ -730,7 +730,7 @@ export function ComposerView({
                     </p>
                   </div>
                   <div className="rounded-xl border border-white/[0.06] bg-[#090B0F] p-3">
-                    <p className="font-mono text-[10px] text-[#5F6673]">
+                    <p className="font-mono text-[10px] text-[#98A1B2]">
                       Delta · Pos Carry
                     </p>
                     <p className="mt-1 font-mono text-xs font-semibold tabular-nums text-[#D4B475]">
@@ -748,7 +748,7 @@ export function ComposerView({
             <button
               type="button"
               onClick={() => setShowLegs((s) => !s)}
-              className="mt-3 flex w-full items-center justify-between rounded-xl border border-white/[0.06] bg-[#090B0F] px-3 py-2 font-mono text-[11px] text-[#949BA8] transition hover:text-[#F3F1EC]"
+              className="mt-3 flex w-full items-center justify-between rounded-xl border border-white/[0.06] bg-[#090B0F] px-3 py-2 font-mono text-[11px] text-[#B8C0CE] transition hover:text-[#F3F1EC]"
             >
               <span>
                 {basket.mode === 'basis'
@@ -766,15 +766,15 @@ export function ComposerView({
                   <div key={leg.ticker} className="flex items-center justify-between gap-2">
                     <span className="text-[#F3F1EC]">
                       {leg.ticker}{' '}
-                      <span className="text-[#5F6673]">({leg.weightPct.toFixed(0)}%)</span>
+                      <span className="text-[#98A1B2]">({leg.weightPct.toFixed(0)}%)</span>
                     </span>
                     {basket.mode === 'basis' ? (
-                      <span className="tabular-nums text-[#949BA8]">
+                      <span className="tabular-nums text-[#B8C0CE]">
                         <span className="text-[#34D399]">{fmtUsd(leg.spotLongUsd)} Spot</span> /{' '}
                         <span className="text-[#D4B475]">{fmtUsd(leg.perpShortUsd)} Short</span>
                       </span>
                     ) : (
-                      <span className="tabular-nums text-[#949BA8]">
+                      <span className="tabular-nums text-[#B8C0CE]">
                         {fmtUsd(leg.allocationUsd)} ({leg.units.toFixed(2)} u)
                       </span>
                     )}
@@ -791,7 +791,7 @@ export function ComposerView({
                 <Cpu className="h-3.5 w-3.5 text-[#D4B475]" />
                 AI Quant Auto-Optimizer
               </span>
-              <span className="font-mono text-[10px] text-[#5F6673]">Deterministic</span>
+              <span className="font-mono text-[10px] text-[#98A1B2]">Deterministic</span>
             </div>
 
             <div className="mt-3 grid grid-cols-3 gap-2">
@@ -813,7 +813,7 @@ export function ComposerView({
                   }`}
                 >
                   <p className="font-mono text-[11px] font-semibold">{opt.label}</p>
-                  <p className="mt-0.5 font-mono text-[9px] text-[#949BA8]">{opt.sub}</p>
+                  <p className="mt-0.5 font-mono text-[9px] text-[#B8C0CE]">{opt.sub}</p>
                 </button>
               ))}
             </div>
@@ -830,7 +830,7 @@ export function ComposerView({
                 ))}
               </div>
             ) : (
-              <p className="mt-3 text-[11px] text-[#5F6673]">
+              <p className="mt-3 text-[11px] text-[#98A1B2]">
                 Select a quant mandate above to rebalance weights from live {timeframe} volatility,
                 funding rates, and OI depth.
               </p>
@@ -851,7 +851,7 @@ export function ComposerView({
 
             <dl className="mt-3 space-y-1.5 font-mono text-[11px]">
               <div className="flex justify-between">
-                <dt className="text-[#949BA8]">Live Block</dt>
+                <dt className="text-[#B8C0CE]">Live Block</dt>
                 <dd className="tabular-nums text-[#F3F1EC]">
                   {telemetry.blockNumber
                     ? `#${telemetry.blockNumber.toLocaleString('en-US')}`
@@ -859,7 +859,7 @@ export function ComposerView({
                 </dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-[#949BA8]">Est. Rebalance Gas</dt>
+                <dt className="text-[#B8C0CE]">Est. Rebalance Gas</dt>
                 <dd className="tabular-nums text-[#F3F1EC]">
                   {telemetry.estRebalanceHypeCost !== null
                     ? `${telemetry.estRebalanceHypeCost.toFixed(6)} HYPE`
@@ -867,7 +867,7 @@ export function ComposerView({
                 </dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-[#949BA8]">kHYPE Exchange Rate</dt>
+                <dt className="text-[#B8C0CE]">kHYPE Exchange Rate</dt>
                 <dd className="tabular-nums text-[#D4B475]">
                   {telemetry.kHypeToHypeRate !== null
                     ? `1 kHYPE = ${telemetry.kHypeToHypeRate.toFixed(5)} HYPE`
@@ -905,7 +905,7 @@ export function ComposerView({
                 </button>
               </div>
 
-              <div className="flex items-center gap-2 rounded-xl border border-white/[0.06] bg-[#090B0F] px-3 py-2 text-[10px] text-[#949BA8]">
+              <div className="flex items-center gap-2 rounded-xl border border-white/[0.06] bg-[#090B0F] px-3 py-2 text-[10px] text-[#B8C0CE]">
                 <Shield className="h-3.5 w-3.5 shrink-0 text-[#D4B475]" />
                 <span>
                   V2 On-Chain Mint via Elysium <span className="font-mono text-[#F3F1EC]">EL1Read/EL1Write</span> vaults coming next.

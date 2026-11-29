@@ -66,7 +66,7 @@ export function TopNav({
                 type="button"
                 onClick={() => onNavigate(item.id)}
                 className={`relative whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-medium transition-colors sm:px-4 sm:text-[13px] ${
-                  active ? 'text-[#07080A]' : 'text-[#949BA8] hover:text-[#F3F1EC]'
+                  active ? 'text-[#07080A]' : 'text-[#B8C0CE] hover:text-[#F3F1EC]'
                 }`}
               >
                 {active && (
@@ -112,11 +112,11 @@ export function TopNav({
                 }`}
               />
             </span>
-            <span className="text-[#949BA8]">ELYSIUM</span>
+            <span className="text-[#B8C0CE]">ELYSIUM</span>
             <span className="tabular-nums text-[#F3F1EC]">
               {telemetry.blockTimeMs ? `~${telemetry.blockTimeMs}ms` : '99901'}
             </span>
-            <ChevronDown className="h-3 w-3 text-[#949BA8]" />
+            <ChevronDown className="h-3 w-3 text-[#B8C0CE]" />
           </button>
 
           {view !== 'composer' ? (
@@ -169,13 +169,13 @@ export function TopNav({
                 </div>
                 <dl className="space-y-2 font-mono text-xs">
                   <div className="flex justify-between">
-                    <dt className="text-[#949BA8]">Chain ID</dt>
+                    <dt className="text-[#B8C0CE]">Chain ID</dt>
                     <dd className="tabular-nums text-[#F3F1EC]">
                       {telemetry.chainId ?? 99901} (Arbitrum Orbit)
                     </dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-[#949BA8]">Latest Block</dt>
+                    <dt className="text-[#B8C0CE]">Latest Block</dt>
                     <dd className="tabular-nums text-[#F3F1EC]">
                       {telemetry.blockNumber
                         ? `#${telemetry.blockNumber.toLocaleString('en-US')}`
@@ -183,19 +183,19 @@ export function TopNav({
                     </dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-[#949BA8]">Block Cadence</dt>
+                    <dt className="text-[#B8C0CE]">Block Cadence</dt>
                     <dd className="tabular-nums text-[#34D399]">
                       {telemetry.blockTimeMs ? `~${telemetry.blockTimeMs}ms / block` : '—'}
                     </dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-[#949BA8]">Gas Price</dt>
+                    <dt className="text-[#B8C0CE]">Gas Price</dt>
                     <dd className="tabular-nums text-[#F3F1EC]">
                       {telemetry.gasGwei !== null ? `${telemetry.gasGwei.toFixed(4)} gwei` : '—'}
                     </dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-[#949BA8]">Est. Rebalance Gas</dt>
+                    <dt className="text-[#B8C0CE]">Est. Rebalance Gas</dt>
                     <dd className="tabular-nums text-[#F3F1EC]">
                       {telemetry.estRebalanceHypeCost !== null
                         ? `${telemetry.estRebalanceHypeCost.toFixed(6)} HYPE`
@@ -203,7 +203,7 @@ export function TopNav({
                     </dd>
                   </div>
                   <div className="flex justify-between border-t border-white/[0.06] pt-2">
-                    <dt className="text-[#949BA8]">Elysium kHYPE Supply</dt>
+                    <dt className="text-[#B8C0CE]">Elysium kHYPE Supply</dt>
                     <dd className="tabular-nums text-[#D4B475]">
                       {telemetry.elysiumKHypeSupply !== null
                         ? `${Math.round(telemetry.elysiumKHypeSupply).toLocaleString('en-US')} kHYPE`
@@ -211,7 +211,7 @@ export function TopNav({
                     </dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-[#949BA8]">kHYPE / HYPE Rate</dt>
+                    <dt className="text-[#B8C0CE]">kHYPE / HYPE Rate</dt>
                     <dd className="tabular-nums text-[#F3F1EC]">
                       {telemetry.kHypeToHypeRate !== null
                         ? `${telemetry.kHypeToHypeRate.toFixed(5)} HYPE`
@@ -219,8 +219,8 @@ export function TopNav({
                     </dd>
                   </div>
                 </dl>
-                <p className="mt-3 text-[11px] leading-relaxed text-[#5F6673]">
-                  Direct JSON-RPC from <span className="font-mono text-[#949BA8]">rpc.elysium.kinetiq.xyz</span> &amp; HyperEVM StakingAccountant.
+                <p className="mt-3 text-[11px] leading-relaxed text-[#98A1B2]">
+                  Direct JSON-RPC from <span className="font-mono text-[#B8C0CE]">rpc.elysium.kinetiq.xyz</span> &amp; HyperEVM StakingAccountant.
                 </p>
               </motion.div>
             )}
@@ -242,13 +242,13 @@ export function TopNav({
                 className="flex items-center gap-2 rounded-full border border-white/[0.05] bg-white/[0.02] px-2.5 py-0.5 font-mono text-[11px] transition hover:border-[#D4B475]/35 hover:bg-white/[0.05]"
               >
                 <span className="font-semibold text-[#F3F1EC]">{item.ticker}</span>
-                <span className="tabular-nums text-[#949BA8]">
+                <span className="tabular-nums text-[#B8C0CE]">
                   {fmtPrice(item.ctx?.markPx)}
                 </span>
                 <span
                   className={`tabular-nums ${
                     pct === undefined
-                      ? 'text-[#5F6673]'
+                      ? 'text-[#98A1B2]'
                       : pos
                         ? 'text-[#34D399]'
                         : 'text-[#F87171]'

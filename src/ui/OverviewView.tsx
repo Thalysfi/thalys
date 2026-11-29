@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  Activity,
   ArrowRight,
   ArrowUpRight,
   ChevronDown,
@@ -9,6 +10,7 @@ import {
   Layers,
   ShieldCheck,
   Sparkles,
+  TrendingUp,
   Zap,
 } from 'lucide-react';
 import { ASSET_MAP, type AssetMarketCtx, type CandlePoint } from '../data/assets';
@@ -17,7 +19,7 @@ import { THALYS_LINKS } from '../data/links';
 import { PRESET_BASKETS, type BasketDefinition } from '../data/presets';
 import { buildSyntheticNav, computeBasketMetrics } from '../engine/quant';
 import { AssetChip, BrandMark } from './BrandMark';
-import { fmtCompactUsd, fmtSignedPct } from './format';
+import { fmtCompactUsd, fmtPrice, fmtSignedPct } from './format';
 import { Sparkline } from './NavChart';
 
 interface OverviewViewProps {
@@ -27,7 +29,10 @@ interface OverviewViewProps {
   telemetry: ElysiumTelemetry;
   onOpenComposer: (preset?: BasketDefinition) => void;
   onOpenDiscover: () => void;
+  onSelectAsset: (ticker: string) => void;
 }
+
+const PULSE_TICKERS = ['NVDA', 'ANT', 'SPCX', 'OAI', 'TSLA', 'SKHX', 'MU', 'HYPE'];
 
 const FAQS = [
   {
@@ -40,7 +45,7 @@ const FAQS = [
   },
   {
     q: 'Why build Thalys natively on Elysium (99901) by Kinetiq?',
-    a: 'Elysium delivers ~100ms block times, native $HYPE gas, bridged kHYPE liquidity, and direct EL1Read/EL1Write precompiles into HyperCore. That makes it the ideal settlement layer for V2 Smart Basket Vaults that programmatically rebalance multi-asset stock and crypto indices.',
+    a: 'Elysium delivers ~100ms block times, native HYPE gas, bridged kHYPE liquidity, and direct EL1Read/EL1Write precompiles into HyperCore. That makes it the ideal settlement layer for V2 Smart Basket Vaults that programmatically rebalance multi-asset stock and crypto indices.',
   },
   {
     q: 'How does the Thalys token align with protocol growth?',
@@ -59,8 +64,10 @@ export function OverviewView({
   telemetry,
   onOpenComposer,
   onOpenDiscover,
+  onSelectAsset,
 }: OverviewViewProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [heroIdx, setHeroIdx] = useState<number>(0);
   const [bustLoaded, setBustLoaded] = useState(true);
 
   const basketSnapshots = PRESET_BASKETS.map((b) => {
@@ -69,563 +76,707 @@ export function OverviewView({
     return { basket: b, nav, metrics };
   });
 
-  const flagship = basketSnapshots[0];
+  const activeHero = basketSnapshots[heroIdx] ?? basketSnapshots[0];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-24 pt-8 sm:px-6 sm:pt-12">
-      {/* HERO SECTION */}
-      <section className="relative grid items-center gap-10 pb-20 lg:grid-cols-12 lg:gap-8 lg:pb-28">
-        {/* Left Editorial Copy */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: 'easeOut' }}
-          className="lg:col-span-7"
-        >
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#D4B475]/25 bg-[#D4B475]/[0.07] px-3 py-1 font-mono text-[11px] text-[#D4B475]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
-            ELYSIUM 99901 · HYPERLIQUID HIP-3 · MONTRA LAUNCHPAD
-          </div>
+    <div className="relative overflow-hidden">
+      {/* Architectural coordinate grid strictly behind the Hero */}
+      <div className="thalys-hero-grid pointer-events-none absolute inset-x-0 top-0 h-[760px]" />
 
-          <h1 className="font-serif text-[44px] leading-[1.03] tracking-[-0.015em] text-[#F3F1EC] sm:text-[62px] lg:text-[72px]">
-            Compose 24/7 Wall Street{' '}
-            <span className="italic text-[#D4B475]">&amp; Pre-IPO AI</span> ETFs on
-            Elysium.
-          </h1>
-
-          <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-[#949BA8] sm:text-base">
-            The institutional on-chain stock basket composer. Combine live US equities,
-            Pre-IPO AI labs (<span className="text-[#F3F1EC]">Anthropic, SpaceX, OpenAI</span>),
-            gold, and Elysium <span className="text-[#F3F1EC]">HYPE</span>—backtested on
-            real 24/7 candles and balanced by a deterministic quant optimizer.
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => onOpenComposer(PRESET_BASKETS[0])}
-              className="group inline-flex items-center gap-2 rounded-full bg-[#D4B475] px-6 py-3 text-sm font-semibold text-[#07080A] shadow-[0_0_30px_rgba(212,180,117,0.22)] transition hover:bg-[#E7CE98]"
-            >
-              <span>Open ETF Composer</span>
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </button>
-            <button
-              type="button"
-              onClick={onOpenDiscover}
-              className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-[#0E1015] px-6 py-3 text-sm font-medium text-[#F3F1EC] transition hover:border-white/25 hover:bg-[#141720]"
-            >
-              <span>Discover Baskets</span>
-            </button>
-          </div>
-
-          {/* 3 Live Institutional KPIs */}
-          <div className="mt-10 grid grid-cols-3 gap-4 border-t border-white/[0.07] pt-6 sm:max-w-lg">
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-wider text-[#5F6673]">
-                Live HIP-3 OI
-              </p>
-              <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#F3F1EC] sm:text-xl">
-                {totalHip3EquityOiUsd > 0 ? fmtCompactUsd(totalHip3EquityOiUsd) : '—'}
-              </p>
-            </div>
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-wider text-[#5F6673]">
-                Elysium Speed
-              </p>
-              <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#34D399] sm:text-xl">
-                {telemetry.blockTimeMs ? `~${telemetry.blockTimeMs}ms` : '~100ms'}
-              </p>
-            </div>
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-wider text-[#5F6673]">
-                Elysium kHYPE
-              </p>
-              <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#D4B475] sm:text-xl">
-                {telemetry.elysiumKHypeSupply
-                  ? `${(telemetry.elysiumKHypeSupply / 1000).toFixed(1)}K`
-                  : '—'}
-              </p>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Right Bespoke Greek Marble Bust + Live Flagship Preview Card */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.97 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6, ease: 'easeOut', delay: 0.08 }}
-          className="relative flex flex-col items-center justify-center lg:col-span-5"
-        >
-          <div className="relative mx-auto w-full max-w-[440px]">
-            {/* Subtle ambient gold/emerald aura behind marble bust */}
-            <div className="pointer-events-none absolute -inset-4 rounded-full bg-[radial-gradient(circle_at_35%_40%,rgba(212,180,117,0.14),transparent_55%),radial-gradient(circle_at_70%_60%,rgba(52,211,153,0.10),transparent_55%)] blur-2xl" />
-
-            {bustLoaded ? (
-              <div className="relative overflow-hidden rounded-3xl">
-                <img
-                  src="/hero-bust.jpg"
-                  alt="Thalys Classical Greek Obsidian Marble Sculpture"
-                  onError={() => setBustLoaded(false)}
-                  className="mx-auto aspect-square w-full object-cover"
-                  style={{
-                    maskImage:
-                      'radial-gradient(ellipse 78% 78% at 50% 48%, black 58%, transparent 100%)',
-                    WebkitMaskImage:
-                      'radial-gradient(ellipse 78% 78% at 50% 48%, black 58%, transparent 100%)',
-                  }}
-                />
-              </div>
-            ) : (
-              /* Approved editorial Greek column architectural SVG fallback */
-              <div className="flex aspect-square w-full items-center justify-center rounded-3xl border border-white/[0.06] bg-[#0B0D12]">
-                <BrandMark size={140} />
-              </div>
-            )}
-
-            {/* Floating Live Flagship ETF Snapshot Card */}
-            <motion.button
-              type="button"
-              onClick={() => onOpenComposer(flagship.basket)}
-              whileHover={{ y: -2 }}
-              className="relative -mt-12 w-full rounded-2xl border border-white/[0.1] bg-[#0E1015]/90 p-4 text-left shadow-2xl shadow-black/80 backdrop-blur-xl transition hover:border-[#D4B475]/40 sm:-mt-16"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-[#D4B475]">
-                      {flagship.basket.ticker}
-                    </span>
-                    <span className="rounded bg-[#34D399]/10 px-1.5 py-0.5 font-mono text-[10px] text-[#34D399]">
-                      LIVE 7D
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-sm font-semibold text-[#F3F1EC]">
-                    {flagship.basket.name}
-                  </p>
-                </div>
-                <div className="text-right font-mono">
-                  <p className="text-sm font-semibold tabular-nums text-[#F3F1EC]">
-                    NAV {flagship.metrics.latestNav.toFixed(2)}
-                  </p>
-                  <p
-                    className={`text-xs tabular-nums ${
-                      flagship.metrics.periodReturnPct >= 0
-                        ? 'text-[#34D399]'
-                        : 'text-[#F87171]'
-                    }`}
-                  >
-                    {fmtSignedPct(flagship.metrics.periodReturnPct)} (7D)
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
-                <div className="flex items-center -space-x-1.5">
-                  {flagship.basket.constituents.map((c) => (
-                    <AssetChip key={c.ticker} ticker={c.ticker} size="sm" />
-                  ))}
-                  <span className="pl-3 font-mono text-[10px] text-[#949BA8]">
-                    NVDA · ANT · OAI · MU · SKHX
-                  </span>
-                </div>
-                <Sparkline
-                  values={flagship.nav.series.map((p) => p.nav)}
-                  width={74}
-                  height={22}
-                />
-              </div>
-            </motion.button>
-          </div>
-        </motion.div>
-      </section>
-
-      {/* CURATED BASKETS STRIP */}
-      <section className="border-t border-white/[0.06] py-16">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#D4B475]">
-              Curated Index Folios
-            </p>
-            <h2 className="mt-2 font-serif text-3xl text-[#F3F1EC] sm:text-4xl">
-              Live 24/7 Equity &amp; Basis Baskets
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onOpenDiscover}
-            className="inline-flex items-center gap-1.5 font-mono text-xs text-[#949BA8] transition hover:text-[#D4B475]"
+      <div className="relative mx-auto max-w-7xl px-4 pb-24 pt-8 sm:px-6 sm:pt-12">
+        {/* HERO SECTION */}
+        <section className="relative grid items-center gap-12 pb-16 lg:grid-cols-12 lg:gap-10 lg:pb-24">
+          {/* Left Editorial Copy */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: 'easeOut' }}
+            className="lg:col-span-7"
           >
-            View full discovery table <ArrowRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {basketSnapshots.map(({ basket, nav, metrics }) => {
-            const isBasis = basket.mode === 'basis';
-            const headlineVal = isBasis
-              ? `${fmtSignedPct(metrics.netCarryApyPct, 1)} APY`
-              : fmtSignedPct(metrics.periodReturnPct, 2);
-            const positive = isBasis
-              ? metrics.netCarryApyPct >= 0
-              : metrics.periodReturnPct >= 0;
-
-            return (
-              <motion.button
-                key={basket.id}
-                type="button"
-                whileHover={{ y: -3 }}
-                onClick={() => onOpenComposer(basket)}
-                className="group flex flex-col justify-between rounded-2xl border border-white/[0.07] bg-[#0E1015] p-5 text-left transition hover:border-[#D4B475]/35 hover:bg-[#12151D]"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-[#D4B475]">
-                      {basket.ticker}
-                    </span>
-                    <span
-                      className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${
-                        isBasis
-                          ? 'bg-[#D4B475]/15 text-[#D4B475]'
-                          : 'bg-white/[0.06] text-[#949BA8]'
-                      }`}
-                    >
-                      {isBasis ? '1× Basis Carry' : 'Long Index'}
-                    </span>
-                  </div>
-                  <h3 className="mt-2.5 text-[15px] font-semibold text-[#F3F1EC] group-hover:text-[#D4B475]">
-                    {basket.name}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#949BA8]">
-                    {basket.narrative}
-                  </p>
-                </div>
-
-                <div className="mt-5 border-t border-white/[0.06] pt-4">
-                  <div className="flex items-end justify-between gap-2">
-                    <div>
-                      <p className="font-mono text-[10px] uppercase text-[#5F6673]">
-                        {isBasis ? 'Net 1× Capital APY' : '7D Live Return'}
-                      </p>
-                      <p
-                        className={`mt-0.5 font-mono text-base font-semibold tabular-nums ${
-                          positive ? 'text-[#34D399]' : 'text-[#F87171]'
-                        }`}
-                      >
-                        {headlineVal}
-                      </p>
-                    </div>
-                    <Sparkline
-                      values={nav.series.map((p) => p.nav)}
-                      color={isBasis ? '#D4B475' : undefined}
-                      width={76}
-                      height={24}
-                    />
-                  </div>
-                  <div className="mt-3 flex items-center justify-between">
-                    <div className="flex -space-x-1.5">
-                      {basket.constituents.slice(0, 4).map((c) => (
-                        <AssetChip key={c.ticker} ticker={c.ticker} size="sm" />
-                      ))}
-                      {basket.constituents.length > 4 && (
-                        <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-white/10 bg-[#141720] font-mono text-[9px] text-[#949BA8]">
-                          +{basket.constituents.length - 4}
-                        </span>
-                      )}
-                    </div>
-                    <span className="font-mono text-[10px] text-[#949BA8] transition group-hover:text-[#F3F1EC]">
-                      Compose →
-                    </span>
-                  </div>
-                </div>
-              </motion.button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ARCHITECTURE V1 -> V2 */}
-      <section className="border-t border-white/[0.06] py-16">
-        <div className="mb-10 max-w-2xl">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#D4B475]">
-            System Architecture
-          </p>
-          <h2 className="mt-2 font-serif text-3xl text-[#F3F1EC] sm:text-4xl">
-            Live Utility Today. Native Elysium Vaults Next.
-          </h2>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-3">
-          {[
-            {
-              step: '01',
-              icon: Zap,
-              badge: 'LIVE V1',
-              title: '24/7 HIP-3 & HyperCore Feed',
-              desc: 'Direct keyless ingestion of 22 live US stocks, Pre-IPO AI labs (ANT, SPCX, OAI), gold, and HyperCore crypto with aligned 24H/7D/30D candles.',
-            },
-            {
-              step: '02',
-              icon: Cpu,
-              badge: 'LIVE V1',
-              title: 'Deterministic Quant Optimizer',
-              desc: 'Zero hallucination math: Risk-Parity, Momentum, and mode-aware Carry Max with honest 1× unlevered basis accounting and shareable URL codecs.',
-            },
-            {
-              step: '03',
-              icon: ShieldCheck,
-              badge: 'V2 ROADMAP',
-              title: 'Elysium EL1Read / EL1Write Vaults',
-              desc: 'Non-custodial Smart Basket Vaults on Elysium (99901) executing atomic 100ms multi-asset rebalances directly against HyperCore liquidity.',
-            },
-          ].map((card) => (
-            <div
-              key={card.step}
-              className="rounded-2xl border border-white/[0.07] bg-[#0E1015] p-6"
-            >
-              <div className="flex items-center justify-between">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.08] bg-[#141720] text-[#D4B475]">
-                  <card.icon className="h-4 w-4" />
-                </span>
-                <span
-                  className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] ${
-                    card.badge === 'LIVE V1'
-                      ? 'bg-[#34D399]/12 text-[#34D399]'
-                      : 'bg-[#D4B475]/12 text-[#D4B475]'
-                  }`}
-                >
-                  {card.badge}
-                </span>
-              </div>
-              <p className="mt-5 font-mono text-[11px] text-[#5F6673]">LAYER {card.step}</p>
-              <h3 className="mt-1 text-base font-semibold text-[#F3F1EC]">{card.title}</h3>
-              <p className="mt-2 text-xs leading-relaxed text-[#949BA8]">{card.desc}</p>
+            <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#D4B475]/35 bg-[#D4B475]/[0.09] px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-wide text-[#EAD29E]">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#34D399] opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#34D399]" />
+              </span>
+              ELYSIUM 99901 · HYPERLIQUID HIP-3 · 24/7 MARKETS LIVE
             </div>
-          ))}
-        </div>
-      </section>
 
-      {/* THALYS HOLDER REWARDS (2 CONFIRMED PILLARS) */}
-      <section className="border-t border-white/[0.06] py-16">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-          <div className="max-w-2xl">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#D4B475]">
-              Thalys Holder Alignment · Montra Launchpad
+            <h1 className="font-serif text-[46px] leading-[1.01] tracking-[-0.015em] text-[#F5F3EE] sm:text-[64px] lg:text-[74px]">
+              Compose 24/7 Wall Street{' '}
+              <span className="bg-gradient-to-r from-[#F5E5BD] via-[#D4B475] to-[#E7CE98] bg-clip-text italic text-transparent">
+                &amp; Pre-IPO AI
+              </span>{' '}
+              ETFs on Elysium.
+            </h1>
+
+            <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-[#C4CBD7] sm:text-[16px]">
+              The institutional on-chain stock basket composer. Blend live US equities,
+              Pre-IPO AI leaders (
+              <span className="font-medium text-[#F5F3EE]">Anthropic, SpaceX, OpenAI</span>
+              ), gold, and Elysium <span className="font-medium text-[#F5F3EE]">HYPE</span>
+              —backtested on synchronized 24/7 candles and balanced by a deterministic quant
+              optimizer.
             </p>
-            <h2 className="mt-2 font-serif text-3xl text-[#F3F1EC] sm:text-4xl">
-              Protocol-Fee Flywheel, Not Empty Emissions.
-            </h2>
-            <p className="mt-2 text-sm text-[#949BA8]">
-              Aligned with Kinetiq and Montra: transparent V2 vault
-              micro-fees (0.15% rebalance · 0.50% annual streaming) routed programmatically.
-              No guaranteed APY claims—pure real protocol revenue.
-            </p>
-          </div>
-          <span className="rounded-full border border-[#D4B475]/30 bg-[#D4B475]/10 px-3 py-1 font-mono text-[11px] text-[#D4B475]">
-            {THALYS_LINKS.tokenContractAddress}
-          </span>
-        </div>
 
-        <div className="grid gap-5 lg:grid-cols-2">
-          {/* Pillar 1 */}
-          <div className="rounded-2xl border border-white/[0.08] bg-[#0E1015] p-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#D4B475]/12 text-[#D4B475]">
-                  <Flame className="h-4 w-4" />
-                </span>
-                <div>
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#D4B475]">
-                    Pillar 01 · V2 Vault Flywheel
-                  </p>
-                  <h3 className="text-base font-semibold text-[#F3F1EC]">
-                    Real-Fee Buyback &amp; Staked Yield
-                  </h3>
-                </div>
-              </div>
-              <span className="font-mono text-[11px] text-[#949BA8]">50 / 30 / 20</span>
-            </div>
-
-            {/* Proportional Bar */}
-            <div className="mt-6 flex h-3 overflow-hidden rounded-full bg-white/[0.05]">
-              <div className="w-1/2 bg-[#D4B475]" title="50% Buyback & Burn Thalys" />
-              <div className="w-[30%] bg-[#34D399]" title="30% Staked Real Yield (kHYPE / USDC)" />
-              <div className="w-[20%] bg-[#64748B]" title="20% Curator Bounties & Treasury" />
-            </div>
-
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-white/[0.06] bg-[#090B0F] p-3.5">
-                <p className="font-mono text-lg font-semibold text-[#D4B475]">50%</p>
-                <p className="mt-1 text-xs font-medium text-[#F3F1EC]">Buyback &amp; Burn</p>
-                <p className="mt-0.5 text-[11px] text-[#949BA8]">
-                  Open-market Thalys buyback &amp; permanent burn.
-                </p>
-              </div>
-              <div className="rounded-xl border border-white/[0.06] bg-[#090B0F] p-3.5">
-                <p className="font-mono text-lg font-semibold text-[#34D399]">30%</p>
-                <p className="mt-1 text-xs font-medium text-[#F3F1EC]">Staker Real Yield</p>
-                <p className="mt-0.5 text-[11px] text-[#949BA8]">
-                  Distributed in kHYPE / USDC—zero token inflation.
-                </p>
-              </div>
-              <div className="rounded-xl border border-white/[0.06] bg-[#090B0F] p-3.5">
-                <p className="font-mono text-lg font-semibold text-[#F3F1EC]">20%</p>
-                <p className="mt-1 text-xs font-medium text-[#F3F1EC]">Curators &amp; Treasury</p>
-                <p className="mt-0.5 text-[11px] text-[#949BA8]">
-                  Top basket bounties &amp; protocol security audits.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Pillar 2 */}
-          <div className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#0E1015] p-6">
-            <div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#34D399]/12 text-[#34D399]">
-                    <Sparkles className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-[#34D399]">
-                      Pillar 02 · Curator Economy
-                    </p>
-                    <h3 className="text-base font-semibold text-[#F3F1EC]">
-                      Verified Basket Curator Revenue Share
-                    </h3>
-                  </div>
-                </div>
-                <span className="rounded-full bg-[#34D399]/12 px-2.5 py-0.5 font-mono text-[11px] text-[#34D399]">
-                  20% Fee Share
-                </span>
-              </div>
-
-              <p className="mt-4 text-sm leading-relaxed text-[#949BA8]">
-                Thalys holders unlock Verified Curator status to publish custom equity &amp;
-                crypto baskets into the public Discover directory. Whenever traders allocate
-                into your published basket in V2 vaults, <span className="text-[#F3F1EC]">20% of that vault&apos;s protocol fees</span> stream
-                directly to you as the index author.
-              </p>
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-[#090B0F] px-4 py-3">
-              <div className="flex items-center gap-2 text-xs text-[#949BA8]">
-                <Layers className="h-4 w-4 text-[#D4B475]" />
-                <span>Start designing &amp; sharing your flagship index today in V1.</span>
-              </div>
+            <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <button
                 type="button"
-                onClick={() => onOpenComposer(PRESET_BASKETS[0])}
-                className="font-mono text-xs font-medium text-[#D4B475] transition hover:text-[#E7CE98]"
+                onClick={() => onOpenComposer(activeHero.basket)}
+                className="group inline-flex items-center gap-2 rounded-full bg-[#D4B475] px-6 py-3 text-sm font-semibold text-[#07080A] shadow-[0_0_36px_rgba(212,180,117,0.28)] transition hover:bg-[#EAD29E]"
               >
-                Draft a Basket →
+                <span>Open ETF Composer</span>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </button>
+              <button
+                type="button"
+                onClick={onOpenDiscover}
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#10131A] px-6 py-3 text-sm font-medium text-[#F5F3EE] transition hover:border-[#D4B475]/45 hover:bg-[#161A24]"
+              >
+                <span>Discover Baskets</span>
               </button>
             </div>
-          </div>
-        </div>
-      </section>
 
-      {/* INDEX COOP-INSPIRED FAQ ACCORDION */}
-      <section className="border-t border-white/[0.06] py-16">
-        <div className="grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#D4B475]">
-              Methodology &amp; Trust
-            </p>
-            <h2 className="mt-2 font-serif text-3xl text-[#F3F1EC]">
-              Frequently Asked Questions
-            </h2>
-            <p className="mt-2 text-xs leading-relaxed text-[#949BA8]">
-              Transparent answers on live HIP-3 pricing, 1× Delta-Neutral Basis math, and
-              Elysium 99901 settlement.
-            </p>
-          </div>
+            {/* 3 High-Contrast Institutional KPI Tiles */}
+            <div className="mt-10 grid grid-cols-3 gap-3 sm:max-w-xl">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#0D1016]/85 px-4 py-3.5 backdrop-blur-md">
+                <p className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#98A1B2]">
+                  Live HIP-3 OI
+                </p>
+                <p className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-[#F5F3EE] sm:text-2xl">
+                  {totalHip3EquityOiUsd > 0 ? fmtCompactUsd(totalHip3EquityOiUsd) : '—'}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-white/[0.08] bg-[#0D1016]/85 px-4 py-3.5 backdrop-blur-md">
+                <p className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#98A1B2]">
+                  Elysium Block
+                </p>
+                <p className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-[#34D399] sm:text-2xl">
+                  {telemetry.blockTimeMs ? `~${telemetry.blockTimeMs}ms` : '~100ms'}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-white/[0.08] bg-[#0D1016]/85 px-4 py-3.5 backdrop-blur-md">
+                <p className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#98A1B2]">
+                  Elysium kHYPE
+                </p>
+                <p className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-[#EAD29E] sm:text-2xl">
+                  {telemetry.elysiumKHypeSupply
+                    ? `${(telemetry.elysiumKHypeSupply / 1000).toFixed(1)}K`
+                    : '—'}
+                </p>
+              </div>
+            </div>
+          </motion.div>
 
-          <div className="divide-y divide-white/[0.07] rounded-2xl border border-white/[0.07] bg-[#0E1015] lg:col-span-8">
-            {FAQS.map((item, idx) => {
-              const open = openFaq === idx;
-              return (
-                <div key={item.q}>
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(open ? null : idx)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-medium text-[#F3F1EC] transition hover:text-[#D4B475]"
-                  >
-                    <span>{item.q}</span>
-                    <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-[#949BA8] transition-transform ${
-                        open ? 'rotate-180 text-[#D4B475]' : ''
-                      }`}
-                    />
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {open && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.2 }}
-                        className="overflow-hidden"
-                      >
-                        <p className="px-5 pb-4 text-xs leading-relaxed text-[#949BA8]">
-                          {item.a}
-                        </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+          {/* Right: Museum-Grade Carrara Marble Apollo + Interactive Live Basket Switcher */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6, ease: 'easeOut', delay: 0.08 }}
+            className="relative flex flex-col items-center justify-center lg:col-span-5"
+          >
+            <div className="relative mx-auto w-full max-w-[460px]">
+              {/* Dramatic editorial golden-emerald rim aura */}
+              <div className="pointer-events-none absolute -inset-6 rounded-full bg-[radial-gradient(circle_at_45%_32%,rgba(212,180,117,0.2),transparent_58%),radial-gradient(circle_at_72%_68%,rgba(52,211,153,0.09),transparent_55%)] blur-2xl" />
+
+              {/* Floating Live On-Chain Pill (top-right of sculpture) */}
+              <div className="animate-float-slow pointer-events-none absolute right-2 top-4 z-20 hidden rounded-full border border-white/15 bg-[#0D1016]/90 px-3 py-1.5 font-mono text-[10px] text-[#E4E7EE] shadow-xl backdrop-blur-md sm:flex sm:items-center sm:gap-2">
+                <Activity className="h-3 w-3 text-[#34D399]" />
+                <span className="tabular-nums">
+                  {telemetry.blockNumber
+                    ? `BLK #${telemetry.blockNumber.toLocaleString('en-US')}`
+                    : 'ELYSIUM 99901'}
+                </span>
+              </div>
+
+              {/* Floating Live kHYPE Rate Pill (top-left of sculpture) */}
+              {telemetry.kHypeToHypeRate !== null && (
+                <div className="pointer-events-none absolute left-2 top-16 z-20 hidden rounded-full border border-[#D4B475]/30 bg-[#0D1016]/90 px-3 py-1.5 font-mono text-[10px] text-[#EAD29E] shadow-xl backdrop-blur-md sm:block">
+                  1 kHYPE = {telemetry.kHypeToHypeRate.toFixed(4)} HYPE
                 </div>
+              )}
+
+              {bustLoaded ? (
+                <div className="relative overflow-hidden rounded-3xl">
+                  <img
+                    src="/hero-bust.jpg"
+                    alt="Thalys Classical Greek Carrara Marble Sculpture"
+                    onError={() => setBustLoaded(false)}
+                    className="mx-auto aspect-square w-full object-cover"
+                    style={{
+                      maskImage:
+                        'radial-gradient(ellipse 80% 80% at 50% 46%, black 56%, transparent 100%)',
+                      WebkitMaskImage:
+                        'radial-gradient(ellipse 80% 80% at 50% 46%, black 56%, transparent 100%)',
+                    }}
+                  />
+                </div>
+              ) : (
+                <div className="flex aspect-square w-full items-center justify-center rounded-3xl border border-white/[0.08] bg-[#0B0D12]">
+                  <BrandMark size={140} />
+                </div>
+              )}
+
+              {/* Interactive Live Basket Switcher Card */}
+              <div className="relative z-20 -mt-14 w-full rounded-2xl border border-white/[0.12] bg-[#0D1016]/95 p-4 shadow-[0_24px_60px_rgba(0,0,0,0.85)] backdrop-blur-xl sm:-mt-20">
+                {/* Preset Switcher Tabs inside Hero Card */}
+                <div className="mb-3 flex items-center justify-between gap-1.5 border-b border-white/[0.07] pb-2.5">
+                  <div className="flex flex-wrap gap-1">
+                    {basketSnapshots.map((snap, idx) => (
+                      <button
+                        key={snap.basket.id}
+                        type="button"
+                        onClick={() => setHeroIdx(idx)}
+                        className={`rounded-md px-2 py-1 font-mono text-[10px] font-medium transition ${
+                          heroIdx === idx
+                            ? 'bg-[#D4B475] text-[#07080A]'
+                            : 'bg-white/[0.05] text-[#B4BCCB] hover:bg-white/[0.1] hover:text-[#F5F3EE]'
+                        }`}
+                      >
+                        {snap.basket.ticker}
+                      </button>
+                    ))}
+                  </div>
+                  <span className="font-mono text-[10px] text-[#34D399]">LIVE 7D</span>
+                </div>
+
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-[#F5F3EE]">
+                      {activeHero.basket.name}
+                    </p>
+                    <p className="mt-0.5 font-mono text-[11px] text-[#A4ADBE]">
+                      {activeHero.basket.mode === 'basis'
+                        ? `Net 1× Carry ${fmtSignedPct(activeHero.metrics.netCarryApyPct, 1)} APY`
+                        : `OI ${fmtCompactUsd(activeHero.metrics.totalUnderlyingOiUsd)}`}
+                    </p>
+                  </div>
+                  <div className="text-right font-mono">
+                    <p className="text-sm font-semibold tabular-nums text-[#F5F3EE]">
+                      NAV {activeHero.metrics.latestNav.toFixed(2)}
+                    </p>
+                    <p
+                      className={`text-xs font-medium tabular-nums ${
+                        activeHero.metrics.periodReturnPct >= 0
+                          ? 'text-[#34D399]'
+                          : 'text-[#F87171]'
+                      }`}
+                    >
+                      {fmtSignedPct(activeHero.metrics.periodReturnPct)} (7D)
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-3.5 flex items-center justify-between gap-3 pt-1">
+                  <div className="flex items-center -space-x-1">
+                    {activeHero.basket.constituents.slice(0, 5).map((c) => (
+                      <AssetChip key={c.ticker} ticker={c.ticker} size="sm" />
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Sparkline
+                      values={activeHero.nav.series.map((p) => p.nav)}
+                      color={activeHero.basket.mode === 'basis' ? '#D4B475' : undefined}
+                      width={78}
+                      height={24}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => onOpenComposer(activeHero.basket)}
+                      className="rounded-lg border border-[#D4B475]/45 bg-[#D4B475]/15 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#EAD29E] transition hover:bg-[#D4B475] hover:text-[#07080A]"
+                    >
+                      Edit →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </section>
+
+        {/* LIVE 24/7 WALL STREET & PRE-IPO AI MARKET PULSE MATRIX */}
+        <motion.section
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.45 }}
+          className="border-t border-white/[0.08] py-14"
+        >
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[#D4B475]">
+                <TrendingUp className="h-3.5 w-3.5" />
+                Live 24/7 Equity &amp; Pre-IPO Feed
+              </p>
+              <h2 className="mt-1.5 font-serif text-3xl text-[#F5F3EE] sm:text-4xl">
+                Click Any Market to Add to Your ETF
+              </h2>
+            </div>
+            <p className="font-mono text-xs text-[#98A1B2]">
+              22 live HIP-3 &amp; HyperCore feeds · Wall Street never closes
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-4">
+            {PULSE_TICKERS.map((ticker) => {
+              const meta = ASSET_MAP[ticker];
+              const ctx = contexts[ticker];
+              const pos = (ctx?.change24hPct ?? 0) >= 0;
+              return (
+                <button
+                  key={ticker}
+                  type="button"
+                  onClick={() => onSelectAsset(ticker)}
+                  className="group rounded-2xl border border-white/[0.08] bg-[#0E1118] p-4 text-left transition hover:border-[#D4B475]/45 hover:bg-[#141823]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <AssetChip ticker={ticker} size="sm" />
+                      <div>
+                        <p className="font-mono text-xs font-semibold text-[#F5F3EE] group-hover:text-[#EAD29E]">
+                          {ticker}
+                        </p>
+                        <p className="text-[11px] text-[#98A1B2]">{meta?.name}</p>
+                      </div>
+                    </div>
+                    <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[9px] uppercase text-[#B4BCCB]">
+                      {meta?.category === 'Pre-IPO AI' ? 'PRE-IPO' : meta?.venue}
+                    </span>
+                  </div>
+
+                  <div className="mt-3.5 flex items-baseline justify-between font-mono">
+                    <span className="text-sm font-semibold tabular-nums text-[#F5F3EE]">
+                      {fmtPrice(ctx?.markPx)}
+                    </span>
+                    <span
+                      className={`text-xs font-semibold tabular-nums ${
+                        pos ? 'text-[#34D399]' : 'text-[#F87171]'
+                      }`}
+                    >
+                      {ctx ? fmtSignedPct(ctx.change24hPct) : '…'}
+                    </span>
+                  </div>
+
+                  <div className="mt-2 flex items-center justify-between border-t border-white/[0.06] pt-2 font-mono text-[10px]">
+                    <span className="text-[#98A1B2]">
+                      OI {fmtCompactUsd(ctx?.openInterestUsd)}
+                    </span>
+                    <span className="text-[#D4B475]">
+                      {ctx ? `${fmtSignedPct(ctx.annualizedFundingPct, 1)} F` : '—'}
+                    </span>
+                  </div>
+                </button>
               );
             })}
           </div>
-        </div>
-      </section>
+        </motion.section>
 
-      {/* FOOTER */}
-      <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.07] pt-8 text-xs text-[#5F6673]">
-        <div className="flex items-center gap-2.5">
-          <BrandMark size={22} />
-          <span className="font-mono uppercase tracking-[0.2em] text-[#F3F1EC]">
-            Thalys
-          </span>
-          <span>· Built for Elysium Mainnet (99901)</span>
-        </div>
-        <div className="flex flex-wrap items-center gap-5 font-mono text-[11px]">
-          <a
-            href={THALYS_LINKS.montraLaunchpadUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 text-[#D4B475] hover:text-[#E7CE98]"
-          >
-            Montra Launchpad <ArrowUpRight className="h-3 w-3" />
-          </a>
-          <a
-            href={THALYS_LINKS.twitterUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="text-[#949BA8] hover:text-[#F3F1EC]"
-          >
-            X / Twitter
-          </a>
-          <a
-            href={THALYS_LINKS.telegramUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="text-[#949BA8] hover:text-[#F3F1EC]"
-          >
-            Telegram
-          </a>
-          <a
-            href={THALYS_LINKS.elysiumExplorerUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="text-[#949BA8] hover:text-[#F3F1EC]"
-          >
-            Elysium Explorer
-          </a>
-        </div>
-      </footer>
+        {/* CURATED BASKETS STRIP */}
+        <motion.section
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.45 }}
+          className="border-t border-white/[0.08] py-16"
+        >
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[#D4B475]">
+                Curated Index Folios
+              </p>
+              <h2 className="mt-2 font-serif text-3xl text-[#F5F3EE] sm:text-4xl">
+                Live 24/7 Equity &amp; Basis Baskets
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenDiscover}
+              className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[#C4CBD7] transition hover:text-[#EAD29E]"
+            >
+              View full discovery table <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {basketSnapshots.map(({ basket, nav, metrics }) => {
+              const isBasis = basket.mode === 'basis';
+              const headlineVal = isBasis
+                ? `${fmtSignedPct(metrics.netCarryApyPct, 1)} APY`
+                : fmtSignedPct(metrics.periodReturnPct, 2);
+              const positive = isBasis
+                ? metrics.netCarryApyPct >= 0
+                : metrics.periodReturnPct >= 0;
+
+              return (
+                <motion.button
+                  key={basket.id}
+                  type="button"
+                  whileHover={{ y: -3 }}
+                  onClick={() => onOpenComposer(basket)}
+                  className="group flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#0E1118] p-5 text-left transition hover:border-[#D4B475]/45 hover:bg-[#141823]"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs font-semibold text-[#EAD29E]">
+                        {basket.ticker}
+                      </span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-medium ${
+                          isBasis
+                            ? 'bg-[#D4B475]/18 text-[#EAD29E]'
+                            : 'bg-white/[0.08] text-[#C4CBD7]'
+                        }`}
+                      >
+                        {isBasis ? '1× Basis Carry' : 'Long Index'}
+                      </span>
+                    </div>
+                    <h3 className="mt-2.5 text-[15px] font-semibold text-[#F5F3EE] group-hover:text-[#EAD29E]">
+                      {basket.name}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#B4BCCB]">
+                      {basket.narrative}
+                    </p>
+                  </div>
+
+                  <div className="mt-5 border-t border-white/[0.07] pt-4">
+                    <div className="flex items-end justify-between gap-2">
+                      <div>
+                        <p className="font-mono text-[10px] uppercase text-[#98A1B2]">
+                          {isBasis ? 'Net 1× Capital APY' : '7D Live Return'}
+                        </p>
+                        <p
+                          className={`mt-0.5 font-mono text-base font-semibold tabular-nums ${
+                            positive ? 'text-[#34D399]' : 'text-[#F87171]'
+                          }`}
+                        >
+                          {headlineVal}
+                        </p>
+                      </div>
+                      <Sparkline
+                        values={nav.series.map((p) => p.nav)}
+                        color={isBasis ? '#D4B475' : undefined}
+                        width={76}
+                        height={24}
+                      />
+                    </div>
+                    <div className="mt-3 flex items-center justify-between">
+                      <div className="flex -space-x-1">
+                        {basket.constituents.slice(0, 4).map((c) => (
+                          <AssetChip key={c.ticker} ticker={c.ticker} size="sm" />
+                        ))}
+                        {basket.constituents.length > 4 && (
+                          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-white/10 bg-[#141720] font-mono text-[9px] text-[#C4CBD7] ring-2 ring-[#0E1118]">
+                            +{basket.constituents.length - 4}
+                          </span>
+                        )}
+                      </div>
+                      <span className="font-mono text-[11px] font-medium text-[#B4BCCB] transition group-hover:text-[#F5F3EE]">
+                        Compose →
+                      </span>
+                    </div>
+                  </div>
+                </motion.button>
+              );
+            })}
+          </div>
+        </motion.section>
+
+        {/* ARCHITECTURE V1 -> V2 */}
+        <motion.section
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.45 }}
+          className="border-t border-white/[0.08] py-16"
+        >
+          <div className="mb-10 max-w-2xl">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[#D4B475]">
+              System Architecture
+            </p>
+            <h2 className="mt-2 font-serif text-3xl text-[#F5F3EE] sm:text-4xl">
+              Live Utility Today. Native Elysium Vaults Next.
+            </h2>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-3">
+            {[
+              {
+                step: '01',
+                icon: Zap,
+                badge: 'LIVE V1',
+                title: '24/7 HIP-3 & HyperCore Feed',
+                desc: 'Direct keyless ingestion of 22 live US stocks, Pre-IPO AI labs (ANT, SPCX, OAI), gold, and HyperCore crypto with aligned 24H/7D/30D candles.',
+              },
+              {
+                step: '02',
+                icon: Cpu,
+                badge: 'LIVE V1',
+                title: 'Deterministic Quant Optimizer',
+                desc: 'Zero hallucination math: Risk-Parity, Momentum, and mode-aware Carry Max with honest 1× unlevered basis accounting and shareable URL codecs.',
+              },
+              {
+                step: '03',
+                icon: ShieldCheck,
+                badge: 'V2 ROADMAP',
+                title: 'Elysium EL1Read / EL1Write Vaults',
+                desc: 'Non-custodial Smart Basket Vaults on Elysium (99901) executing atomic 100ms multi-asset rebalances directly against HyperCore liquidity.',
+              },
+            ].map((card) => (
+              <div
+                key={card.step}
+                className="rounded-2xl border border-white/[0.08] bg-[#0E1118] p-6"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-[#151923] text-[#EAD29E]">
+                    <card.icon className="h-4 w-4" />
+                  </span>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium ${
+                      card.badge === 'LIVE V1'
+                        ? 'bg-[#34D399]/15 text-[#34D399]'
+                        : 'bg-[#D4B475]/18 text-[#EAD29E]'
+                    }`}
+                  >
+                    {card.badge}
+                  </span>
+                </div>
+                <p className="mt-5 font-mono text-[11px] font-medium text-[#98A1B2]">
+                  LAYER {card.step}
+                </p>
+                <h3 className="mt-1 text-base font-semibold text-[#F5F3EE]">{card.title}</h3>
+                <p className="mt-2 text-[13px] leading-relaxed text-[#B4BCCB]">{card.desc}</p>
+              </div>
+            ))}
+          </div>
+        </motion.section>
+
+        {/* THALYS HOLDER REWARDS (2 CONFIRMED PILLARS) */}
+        <motion.section
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.45 }}
+          className="border-t border-white/[0.08] py-16"
+        >
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[#D4B475]">
+                Thalys Holder Alignment · Montra Launchpad
+              </p>
+              <h2 className="mt-2 font-serif text-3xl text-[#F5F3EE] sm:text-4xl">
+                Protocol-Fee Flywheel, Not Empty Emissions.
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-[#B4BCCB]">
+                Aligned with Kinetiq and Montra: transparent V2 vault micro-fees (0.15%
+                rebalance · 0.50% annual streaming) routed programmatically. No guaranteed APY
+                claims—pure real protocol revenue.
+              </p>
+            </div>
+            <span className="rounded-full border border-[#D4B475]/35 bg-[#D4B475]/12 px-3.5 py-1 font-mono text-[11px] font-medium text-[#EAD29E]">
+              {THALYS_LINKS.tokenContractAddress}
+            </span>
+          </div>
+
+          <div className="grid gap-5 lg:grid-cols-2">
+            {/* Pillar 1 */}
+            <div className="rounded-2xl border border-white/[0.09] bg-[#0E1118] p-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#D4B475]/15 text-[#EAD29E]">
+                    <Flame className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#EAD29E]">
+                      Pillar 01 · V2 Vault Flywheel
+                    </p>
+                    <h3 className="text-base font-semibold text-[#F5F3EE]">
+                      Real-Fee Buyback &amp; Staked Yield
+                    </h3>
+                  </div>
+                </div>
+                <span className="font-mono text-xs font-medium text-[#C4CBD7]">50 / 30 / 20</span>
+              </div>
+
+              <div className="mt-6 flex h-3 overflow-hidden rounded-full bg-white/[0.07]">
+                <div className="w-1/2 bg-[#D4B475]" title="50% Buyback & Burn Thalys" />
+                <div className="w-[30%] bg-[#34D399]" title="30% Staker Real Yield (kHYPE / USDC)" />
+                <div className="w-[20%] bg-[#94A3B8]" title="20% Curator Bounties & Treasury" />
+              </div>
+
+              <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                <div className="rounded-xl border border-white/[0.07] bg-[#090B0F] p-3.5">
+                  <p className="font-mono text-lg font-semibold text-[#EAD29E]">50%</p>
+                  <p className="mt-1 text-xs font-semibold text-[#F5F3EE]">Buyback &amp; Burn</p>
+                  <p className="mt-0.5 text-xs text-[#B4BCCB]">
+                    Open-market Thalys buyback &amp; permanent burn.
+                  </p>
+                </div>
+                <div className="rounded-xl border border-white/[0.07] bg-[#090B0F] p-3.5">
+                  <p className="font-mono text-lg font-semibold text-[#34D399]">30%</p>
+                  <p className="mt-1 text-xs font-semibold text-[#F5F3EE]">Staker Real Yield</p>
+                  <p className="mt-0.5 text-xs text-[#B4BCCB]">
+                    Distributed in kHYPE / USDC—zero token inflation.
+                  </p>
+                </div>
+                <div className="rounded-xl border border-white/[0.07] bg-[#090B0F] p-3.5">
+                  <p className="font-mono text-lg font-semibold text-[#F5F3EE]">20%</p>
+                  <p className="mt-1 text-xs font-semibold text-[#F5F3EE]">Curators &amp; Treasury</p>
+                  <p className="mt-0.5 text-xs text-[#B4BCCB]">
+                    Top basket bounties &amp; protocol security audits.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Pillar 2 */}
+            <div className="flex flex-col justify-between rounded-2xl border border-white/[0.09] bg-[#0E1118] p-6">
+              <div>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#34D399]/15 text-[#34D399]">
+                      <Sparkles className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#34D399]">
+                        Pillar 02 · Curator Economy
+                      </p>
+                      <h3 className="text-base font-semibold text-[#F5F3EE]">
+                        Verified Basket Curator Revenue Share
+                      </h3>
+                    </div>
+                  </div>
+                  <span className="rounded-full bg-[#34D399]/15 px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#34D399]">
+                    20% Fee Share
+                  </span>
+                </div>
+
+                <p className="mt-4 text-sm leading-relaxed text-[#C4CBD7]">
+                  Thalys holders unlock Verified Curator status to publish custom equity &amp;
+                  crypto baskets into the public Discover directory. Whenever traders allocate
+                  into your published basket in V2 vaults,{' '}
+                  <span className="font-medium text-[#F5F3EE]">
+                    20% of that vault&apos;s protocol fees
+                  </span>{' '}
+                  stream directly to you as the index author.
+                </p>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#090B0F] px-4 py-3">
+                <div className="flex items-center gap-2 text-xs text-[#C4CBD7]">
+                  <Layers className="h-4 w-4 text-[#EAD29E]" />
+                  <span>Start designing &amp; sharing your flagship index today in V1.</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onOpenComposer(PRESET_BASKETS[0])}
+                  className="font-mono text-xs font-semibold text-[#EAD29E] transition hover:text-[#F5F3EE]"
+                >
+                  Draft a Basket →
+                </button>
+              </div>
+            </div>
+          </div>
+        </motion.section>
+
+        {/* FAQ ACCORDION */}
+        <section className="border-t border-white/[0.08] py-16">
+          <div className="grid gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-4">
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[#D4B475]">
+                Methodology &amp; Trust
+              </p>
+              <h2 className="mt-2 font-serif text-3xl text-[#F5F3EE]">
+                Frequently Asked Questions
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-[#B4BCCB]">
+                Transparent answers on live HIP-3 pricing, 1× Delta-Neutral Basis math, and
+                Elysium 99901 settlement.
+              </p>
+            </div>
+
+            <div className="divide-y divide-white/[0.08] rounded-2xl border border-white/[0.08] bg-[#0E1118] lg:col-span-8">
+              {FAQS.map((item, idx) => {
+                const open = openFaq === idx;
+                return (
+                  <div key={item.q}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(open ? null : idx)}
+                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-medium text-[#F5F3EE] transition hover:text-[#EAD29E]"
+                    >
+                      <span>{item.q}</span>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-[#B4BCCB] transition-transform ${
+                          open ? 'rotate-180 text-[#EAD29E]' : ''
+                        }`}
+                      />
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {open && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.2 }}
+                          className="overflow-hidden"
+                        >
+                          <p className="px-5 pb-4 text-[13px] leading-relaxed text-[#C4CBD7]">
+                            {item.a}
+                          </p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* FOOTER */}
+        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-8 text-xs text-[#98A1B2]">
+          <div className="flex items-center gap-2.5">
+            <BrandMark size={22} />
+            <span className="font-mono font-semibold uppercase tracking-[0.2em] text-[#F5F3EE]">
+              Thalys
+            </span>
+            <span>· Built for Elysium Mainnet (99901)</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-5 font-mono text-[11px]">
+            <a
+              href={THALYS_LINKS.montraLaunchpadUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 font-medium text-[#EAD29E] hover:text-[#F5F3EE]"
+            >
+              Montra Launchpad <ArrowUpRight className="h-3 w-3" />
+            </a>
+            <a
+              href={THALYS_LINKS.twitterUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="text-[#C4CBD7] hover:text-[#F5F3EE]"
+            >
+              X / Twitter
+            </a>
+            <a
+              href={THALYS_LINKS.telegramUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="text-[#C4CBD7] hover:text-[#F5F3EE]"
+            >
+              Telegram
+            </a>
+            <a
+              href={THALYS_LINKS.elysiumExplorerUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="text-[#C4CBD7] hover:text-[#F5F3EE]"
+            >
+              Elysium Explorer
+            </a>
+          </div>
+        </footer>
+      </div>
     </div>
   );
 }
-
-// Re-export ASSET_MAP usage helper if needed
-export { ASSET_MAP };

@@ -86,7 +86,7 @@ export function NavChart({
   if (loading && !computed) {
     return (
       <div className="flex h-[260px] items-center justify-center rounded-xl border border-white/[0.06] bg-[#0A0C10]">
-        <div className="flex items-center gap-2 font-mono text-xs text-[#949BA8]">
+        <div className="flex items-center gap-2 font-mono text-xs text-[#B8C0CE]">
           <span className="h-2 w-2 animate-pulse rounded-full bg-[#D4B475]" />
           Loading live HIP-3 &amp; HyperCore candles…
         </div>
@@ -96,7 +96,7 @@ export function NavChart({
 
   if (!computed) {
     return (
-      <div className="flex h-[260px] items-center justify-center rounded-xl border border-white/[0.06] bg-[#0A0C10] font-mono text-xs text-[#949BA8]">
+      <div className="flex h-[260px] items-center justify-center rounded-xl border border-white/[0.06] bg-[#0A0C10] font-mono text-xs text-[#B8C0CE]">
         Waiting for aligned candle data…
       </div>
     );
@@ -116,7 +116,7 @@ export function NavChart({
       <div className="mb-1 flex min-h-[22px] flex-wrap items-center justify-between gap-2 px-2 font-mono text-[11px]">
         {activePoint ? (
           <div className="flex flex-wrap items-center gap-3">
-            <span className="text-[#949BA8]">{fmtDateLabel(activePoint.t)}</span>
+            <span className="text-[#B8C0CE]">{fmtDateLabel(activePoint.t)}</span>
             <span className="tabular-nums font-medium text-[#F3F1EC]">
               NAV {activePoint.nav.toFixed(2)}{' '}
               <span
@@ -128,7 +128,7 @@ export function NavChart({
               </span>
             </span>
             {activeBench && benchmarkLabel && (
-              <span className="tabular-nums text-[#949BA8]">
+              <span className="tabular-nums text-[#B8C0CE]">
                 {benchmarkLabel}: {activeBench.nav.toFixed(2)} · Alpha{' '}
                 <span
                   className={
@@ -143,15 +143,15 @@ export function NavChart({
             )}
           </div>
         ) : (
-          <span className="text-[#5F6673]">
+          <span className="text-[#98A1B2]">
             {mode === 'basis'
               ? 'Projected 1× Delta-Neutral Carry Curve (50% Spot Long / 50% 1× Short Perp)'
               : 'Live Rebased Synthetic NAV (Base 100 · Real Hyperliquid HIP-3 & HyperCore Candles)'}
           </span>
         )}
         {benchmarkLabel && computed.benchPath && (
-          <span className="flex items-center gap-1.5 text-[10px] text-[#949BA8]">
-            <span className="inline-block h-[1px] w-3 border-t border-dashed border-[#949BA8]" />
+          <span className="flex items-center gap-1.5 text-[10px] text-[#B8C0CE]">
+            <span className="inline-block h-[1px] w-3 border-t border-dashed border-[#B8C0CE]" />
             {benchmarkLabel}
           </span>
         )}
@@ -191,7 +191,7 @@ export function NavChart({
               x={PAD.left - 8}
               y={tk.y + 3.5}
               textAnchor="end"
-              fill="#5F6673"
+              fill="#98A1B2"
               fontSize="10"
               fontFamily="JetBrains Mono, monospace"
             >
@@ -283,7 +283,7 @@ export function NavChart({
             x={tk.x}
             y={H - 6}
             textAnchor={i === 0 ? 'start' : i === 2 ? 'end' : 'middle'}
-            fill="#5F6673"
+            fill="#98A1B2"
             fontSize="10"
             fontFamily="JetBrains Mono, monospace"
           >

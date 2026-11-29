@@ -8,11 +8,11 @@
   --color-obsidian: #07080A;
   --color-surface: #0E1015;
   --color-surface-elevated: #141720;
-  --color-marble: #F3F1EC;
-  --color-slate-muted: #949BA8;
-  --color-slate-dim: #5F6673;
+  --color-marble: #F5F3EE;
+  --color-slate-muted: #B4BCCB;
+  --color-slate-dim: #8E96A6;
   --color-gold: #D4B475;
-  --color-gold-bright: #E7CE98;
+  --color-gold-bright: #EAD29E;
   --color-emerald-ely: #34D399;
   --color-coral-risk: #F87171;
 }
@@ -20,22 +20,34 @@
 @layer base {
   html {
     background-color: #07080A;
-    color: #F3F1EC;
+    color: #F5F3EE;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
     overflow-x: hidden;
     background-image:
-      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(212, 180, 117, 0.065), transparent 65%),
-      radial-gradient(ellipse 60% 35% at 85% 15%, rgba(52, 211, 153, 0.035), transparent 60%);
+      radial-gradient(ellipse 75% 48% at 50% -8%, rgba(212, 180, 117, 0.09), transparent 62%),
+      radial-gradient(ellipse 55% 38% at 85% 18%, rgba(52, 211, 153, 0.05), transparent 58%);
     min-height: 100vh;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Architectural Swiss-Quant faint coordinate grid for Hero backdrop */
+.thalys-hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, black 25%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, black 25%, transparent 100%);
 }
 
 /* Custom precision hairline scrollbar */
@@ -47,11 +59,11 @@
   background: #07080A;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.16);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 180, 117, 0.45);
+  background: rgba(212, 180, 117, 0.55);
 }
 
 /* Precision Swiss-quant range slider */
@@ -60,7 +72,7 @@ input[type="range"].thalys-slider {
   appearance: none;
   height: 4px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.12);
   outline: none;
   cursor: pointer;
 }
@@ -73,13 +85,13 @@ input[type="range"].thalys-slider::-webkit-slider-thumb {
   border-radius: 9999px;
   background: #D4B475;
   border: 2px solid #07080A;
-  box-shadow: 0 0 0 1px rgba(212, 180, 117, 0.5), 0 2px 8px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 0 1px rgba(212, 180, 117, 0.6), 0 2px 8px rgba(0, 0, 0, 0.65);
   transition: transform 0.14s ease, background-color 0.14s ease;
 }
 
 input[type="range"].thalys-slider::-webkit-slider-thumb:hover {
   transform: scale(1.18);
-  background: #E7CE98;
+  background: #EAD29E;
 }
 
 input[type="range"].thalys-slider::-moz-range-thumb {
@@ -88,7 +100,7 @@ input[type="range"].thalys-slider::-moz-range-thumb {
   border-radius: 9999px;
   background: #D4B475;
   border: 2px solid #07080A;
-  box-shadow: 0 0 0 1px rgba(212, 180, 117, 0.5);
+  box-shadow: 0 0 0 1px rgba(212, 180, 117, 0.6);
   transition: transform 0.14s ease;
 }
 
@@ -109,8 +121,22 @@ input[type="range"].thalys-slider::-moz-range-thumb {
   animation-play-state: paused;
 }
 
+@keyframes gentle-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-slow {
+  animation: gentle-float 6.5s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-tape {
+  .animate-tape,
+  .animate-float-slow {
     animation: none;
   }
 }

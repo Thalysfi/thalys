@@ -1,26 +1,44 @@
 /**
  * Centralized launch links, Elysium metadata, and Hyperliquid Builder Fee config.
- * Update this single file before going live on Montra Launchpad.
+ * Supports runtime overrides via Vite environment variables (.env.local / Vercel / Cloudflare Pages).
  */
+
+const env = import.meta.env;
+
+function cleanEnv(val: unknown, fallback: string): string {
+  return typeof val === 'string' && val.trim().length > 0 ? val.trim() : fallback;
+}
+
+const rawFeeTenths = Number(env.VITE_HYPERLIQUID_BUILDER_FEE_TENTHS_BPS ?? 50);
+const builderFeeTenthsBps =
+  Number.isFinite(rawFeeTenths) && rawFeeTenths >= 1
+    ? Math.min(100, Math.round(rawFeeTenths))
+    : 50;
+
+const builderAddr = cleanEnv(env.VITE_HYPERLIQUID_BUILDER_ADDRESS, '');
+const validBuilderAddr = /^0x[a-fA-F0-9]{40}$/.test(builderAddr) ? builderAddr : '';
+
 export const THALYS_LINKS = {
   brandName: 'Thalys',
   tokenTicker: '$THAL',
   chainName: 'Elysium Mainnet',
   chainId: 99901,
-  // Update once deployed on Montra Launchpad:
-  montraLaunchpadUrl: 'https://elysium.kinetiq.xyz',
-  tokenContractAddress: 'Launching on Montra · Elysium 99901',
-  twitterUrl: 'https://x.com/thalysfi',
-  telegramUrl: 'https://t.me/thalysfi',
-  docsUrl: 'https://elysium.kinetiq.xyz/docs',
+  montraLaunchpadUrl: cleanEnv(env.VITE_MONTRA_LAUNCHPAD_URL, 'https://elysium.kinetiq.xyz'),
+  tokenContractAddress: cleanEnv(
+    env.VITE_TOKEN_CONTRACT_ADDRESS,
+    'Launching on Montra · Elysium 99901',
+  ),
+  twitterUrl: cleanEnv(env.VITE_TWITTER_URL, 'https://x.com/thalysfi'),
+  telegramUrl: cleanEnv(env.VITE_TELEGRAM_URL, 'https://t.me/thalysfi'),
+  docsUrl: cleanEnv(env.VITE_DOCS_URL, 'https://elysium.kinetiq.xyz/docs'),
   elysiumExplorerUrl: 'https://elysium.kinetiq.xyz',
   /**
    * Hyperliquid Builder Fee configuration (Non-Custodial Protocol Revenue).
-   * Paste your Thalys Treasury 0x address (must hold >= 100 USDC on Hyperliquid Perps)
-   * to automatically collect 0.05% (5 bps) builder fee in USDC on every live basket order.
-   * Leave empty '' to execute with 0% builder fee.
+   * Set VITE_HYPERLIQUID_BUILDER_ADDRESS to your Treasury 0x address (holding >= 100 USDC on Hyperliquid Perps)
+   * to automatically collect the configured builder fee in USDC on every live basket order.
+   * Leave unset to execute with 0% builder fee.
    */
-  hyperliquidBuilderAddress: '',
-  hyperliquidBuilderFeeTenthsBps: 50, // 50 = 5 bps = 0.05% (Hyperliquid perp max is 100 = 0.10%)
-  hyperliquidBuilderMaxFeeRate: '0.05%' as `${string}%`,
+  hyperliquidBuilderAddress: validBuilderAddr,
+  hyperliquidBuilderFeeTenthsBps: builderFeeTenthsBps,
+  hyperliquidBuilderMaxFeeRate: `${(builderFeeTenthsBps / 1000).toFixed(2)}%` as `${string}%`,
 } as const;

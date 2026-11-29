@@ -92,25 +92,36 @@ interface RawClearinghouse {
   }>;
 }
 
-/** Fetches connected user's live Hyperliquid account equity + open positions across HyperCore, xyz, and io. */
+/** Fetches connected user's live Hyperliquid equity (Perps + Unified Spot USDC) & open positions across HyperCore, xyz, and io. */
 export async function fetchUserHyperliquidAccount(
   user: `0x${string}`,
 ): Promise<HyperliquidAccountState> {
   const dexs = ['', 'xyz', 'io'];
-  const settled = await Promise.allSettled(
-    dexs.map(async (dex) => {
-      const body = dex
-        ? { type: 'clearinghouseState', user, dex }
-        : { type: 'clearinghouseState', user };
-      const r = await fetch(HL_INFO_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      if (!r.ok) throw new Error(`HL clearinghouse ${r.status}`);
-      return { dex, data: (await r.json()) as RawClearinghouse };
-    }),
-  );
+  const [settled, spotRes] = await Promise.all([
+    Promise.allSettled(
+      dexs.map(async (dex) => {
+        const body = dex
+          ? { type: 'clearinghouseState', user, dex }
+          : { type: 'clearinghouseState', user };
+        const r = await fetch(HL_INFO_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        if (!r.ok) throw new Error(`HL clearinghouse ${r.status}`);
+        return { dex, data: (await r.json()) as RawClearinghouse };
+      }),
+    ),
+    fetch(HL_INFO_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'spotClearinghouseState', user }),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null) as Promise<{
+      balances?: Array<{ coin?: string; total?: string; hold?: string }>;
+    } | null>,
+  ]);
 
   let accountValueUsd = 0;
   let withdrawableUsd = 0;
@@ -125,7 +136,6 @@ export async function fetchUserHyperliquidAccount(
       withdrawableUsd = Number(data.withdrawable ?? 0) || 0;
       totalMarginUsedUsd = Number(data.marginSummary?.totalMarginUsed ?? 0) || 0;
     } else {
-      // HIP-3 isolated dex balances add to total account margin visibility when non-zero
       const dexVal = Number(data.marginSummary?.accountValue ?? 0) || 0;
       if (dexVal > 0 && accountValueUsd === 0) accountValueUsd += dexVal;
     }
@@ -147,6 +157,17 @@ export async function fetchUserHyperliquidAccount(
         leverage: Number(pos.leverage?.value ?? 1) || 1,
       });
     }
+  }
+
+  // Unified Account users hold shared USDC collateral in spotClearinghouseState
+  const spotUsdc = spotRes?.balances?.find((b) => b.coin === 'USDC');
+  const spotUsdcTotal = Number(spotUsdc?.total ?? 0) || 0;
+  const spotUsdcAvailable = Math.max(0, spotUsdcTotal - (Number(spotUsdc?.hold ?? 0) || 0));
+  if (spotUsdcTotal > accountValueUsd) {
+    accountValueUsd = spotUsdcTotal;
+  }
+  if (spotUsdcAvailable > withdrawableUsd) {
+    withdrawableUsd = spotUsdcAvailable;
   }
 
   return { accountValueUsd, withdrawableUsd, totalMarginUsedUsd, positions };
@@ -419,7 +440,7 @@ export async function authorizeNonCustodialSession(
   return { agentKey, agentAddress: agentAccount.address, builderApproved };
 }
 
-/** Submits a live multi-leg IOC batch basket order via the non-custodial ephemeral agent signer. */
+/** Submits live multi-leg IOC orders grouped per venue (HyperCore / xyz / io) so one DEX rejection never masks fills on another. */
 export async function submitLiveBasketOrders(
   agentKey: `0x${string}`,
   plan: BasketOrderPlan,
@@ -433,50 +454,63 @@ export async function submitLiveBasketOrders(
     wallet: privateKeyToAccount(agentKey),
   });
 
-  const response = await agentClient.order({
-    orders: plan.orders.map((o) => o.wire),
-    grouping: 'na',
-    ...(plan.builder ? { builder: plan.builder } : {}),
-  });
+  const byVenue = new Map<string, typeof plan.orders>();
+  for (const leg of plan.orders) {
+    const group = byVenue.get(leg.venue) ?? [];
+    group.push(leg);
+    byVenue.set(leg.venue, group);
+  }
 
-  const statuses = response.response.data.statuses;
-  return plan.orders.map((o, idx) => {
-    const st = statuses[idx];
-    if (st && typeof st === 'object' && 'filled' in st) {
-      return {
-        ticker: o.ticker,
-        coin: o.coin,
-        status: 'filled',
-        detail: `Filled ${st.filled.totalSz} @ $${Number(st.filled.avgPx).toLocaleString('en-US', { maximumFractionDigits: 4 })}`,
-      };
+  const results: OrderLegResult[] = [];
+  for (const legs of byVenue.values()) {
+    try {
+      const response = await agentClient.order({
+        orders: legs.map((o) => o.wire),
+        grouping: 'na',
+        ...(plan.builder ? { builder: plan.builder } : {}),
+      });
+
+      const statuses = response.response.data.statuses;
+      legs.forEach((o, idx) => {
+        const st = statuses[idx];
+        if (st && typeof st === 'object' && 'filled' in st) {
+          results.push({
+            ticker: o.ticker,
+            coin: o.coin,
+            status: 'filled',
+            detail: `Filled ${st.filled.totalSz} @ $${Number(st.filled.avgPx).toLocaleString('en-US', { maximumFractionDigits: 4 })}`,
+          });
+          return;
+        }
+        if (st && typeof st === 'object' && 'resting' in st) {
+          results.push({
+            ticker: o.ticker,
+            coin: o.coin,
+            status: 'resting',
+            detail: `Resting #${st.resting.oid}`,
+          });
+          return;
+        }
+        const runtimeError =
+          st && typeof st === 'object' && 'error' in st
+            ? String((st as { error: unknown }).error)
+            : null;
+        results.push({
+          ticker: o.ticker,
+          coin: o.coin,
+          status: 'error',
+          detail: runtimeError ?? (typeof st === 'string' ? st : 'Unknown order status'),
+        });
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Venue batch rejected';
+      for (const o of legs) {
+        results.push({ ticker: o.ticker, coin: o.coin, status: 'error', detail: msg });
+      }
     }
-    if (st && typeof st === 'object' && 'resting' in st) {
-      return {
-        ticker: o.ticker,
-        coin: o.coin,
-        status: 'resting',
-        detail: `Resting #${st.resting.oid}`,
-      };
-    }
-    const runtimeError =
-      st && typeof st === 'object' && 'error' in st
-        ? String((st as { error: unknown }).error)
-        : null;
-    if (runtimeError) {
-      return {
-        ticker: o.ticker,
-        coin: o.coin,
-        status: 'error',
-        detail: runtimeError,
-      };
-    }
-    return {
-      ticker: o.ticker,
-      coin: o.coin,
-      status: 'error',
-      detail: typeof st === 'string' ? st : 'Unknown order status',
-    };
-  });
+  }
+
+  return results;
 }
 
 /** Submits a single reduce-only IOC order to close an open Hyperliquid / HIP-3 position. */

@@ -80,8 +80,38 @@ export function OverviewView({
 
   return (
     <div className="relative overflow-hidden">
-      {/* Architectural coordinate grid strictly behind the Hero */}
-      <div className="thalys-hero-grid pointer-events-none absolute inset-x-0 top-0 h-[760px]" />
+      {/* Architectural ambient backdrop strictly behind the Hero */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[780px] overflow-hidden"
+      >
+        {/* Crisp Swiss-Quant coordinate grid */}
+        <div className="thalys-hero-grid absolute inset-0" />
+
+        {/* Subtle breathing champagne-gold & Elysium-emerald studio lighting */}
+        <div className="thalys-aurora-gold absolute -top-24 left-[14%] h-[420px] w-[560px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(212,180,117,0.16),rgba(212,180,117,0.03)_55%,transparent_75%)] blur-3xl" />
+        <div className="thalys-aurora-emerald absolute top-16 right-[6%] h-[440px] w-[520px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(52,211,153,0.11),rgba(212,180,117,0.04)_52%,transparent_75%)] blur-3xl" />
+
+        {/* Delicate hairline light pulses gliding along exact 56px grid axes */}
+        <div className="absolute inset-x-0 top-[112px] h-px overflow-hidden">
+          <div className="thalys-beam-x h-px w-64 bg-gradient-to-r from-transparent via-[#EAD29E]/65 to-transparent" />
+        </div>
+        <div className="absolute inset-x-0 top-[392px] h-px overflow-hidden">
+          <div className="thalys-beam-x-delayed h-px w-56 bg-gradient-to-r from-transparent via-[#34D399]/50 to-transparent" />
+        </div>
+        <div className="absolute inset-y-0 left-[56%] hidden w-px overflow-hidden lg:block">
+          <div className="thalys-beam-y h-48 w-px bg-gradient-to-b from-transparent via-[#D4B475]/50 to-transparent" />
+        </div>
+
+        {/* Faint slow-rotating classical geometric halo behind the marble sculpture */}
+        <div className="thalys-orbit-ring absolute top-6 right-[8%] hidden h-[520px] w-[520px] rounded-full border border-dashed border-[#D4B475]/[0.11] lg:block">
+          <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[#EAD29E]/70 shadow-[0_0_12px_rgba(234,210,158,0.85)]" />
+          <span className="absolute -bottom-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#34D399]/60 shadow-[0_0_10px_rgba(52,211,153,0.75)]" />
+        </div>
+
+        {/* Bottom fade into obsidian canvas */}
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#07080A] to-transparent" />
+      </div>
 
       <div className="relative mx-auto max-w-7xl px-4 pb-24 pt-8 sm:px-6 sm:pt-12">
         {/* HERO SECTION */}

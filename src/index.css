@@ -182,9 +182,111 @@ input[type="range"].thalys-slider::-moz-range-thumb:hover {
   animation: gentle-float 6.5s ease-in-out infinite;
 }
 
+/* Luxury obsidian ambient Hero animations (pure GPU transform/opacity, zero layout thrash) */
+@keyframes aurora-drift-a {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(36px, 22px, 0) scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes aurora-drift-b {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(-40px, -18px, 0) scale(1.1);
+    opacity: 0.88;
+  }
+}
+
+@keyframes beam-slide-x {
+  0% {
+    transform: translateX(-18%);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.85;
+  }
+  72% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateX(118%);
+    opacity: 0;
+  }
+}
+
+@keyframes beam-slide-y {
+  0% {
+    transform: translateY(-20%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  75% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(120%);
+    opacity: 0;
+  }
+}
+
+@keyframes orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.thalys-aurora-gold {
+  animation: aurora-drift-a 16s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.thalys-aurora-emerald {
+  animation: aurora-drift-b 22s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.thalys-beam-x {
+  animation: beam-slide-x 9.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.thalys-beam-x-delayed {
+  animation: beam-slide-x 13s cubic-bezier(0.4, 0, 0.2, 1) 4.2s infinite;
+  will-change: transform, opacity;
+}
+
+.thalys-beam-y {
+  animation: beam-slide-y 11s cubic-bezier(0.4, 0, 0.2, 1) 2.1s infinite;
+  will-change: transform, opacity;
+}
+
+.thalys-orbit-ring {
+  animation: orbit-spin 56s linear infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-tape,
-  .animate-float-slow {
+  .animate-float-slow,
+  .thalys-aurora-gold,
+  .thalys-aurora-emerald,
+  .thalys-beam-x,
+  .thalys-beam-x-delayed,
+  .thalys-beam-y,
+  .thalys-orbit-ring {
     animation: none;
   }
 }

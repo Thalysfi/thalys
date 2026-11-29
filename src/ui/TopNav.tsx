@@ -78,15 +78,15 @@ export function TopNav({
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#07080A]/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
         {/* Brand */}
         <button
           type="button"
           onClick={() => onNavigate('overview')}
-          className="group flex items-center gap-2.5 text-left focus:outline-none"
+          className="group flex shrink-0 items-center gap-1.5 text-left focus:outline-none sm:gap-2.5"
         >
-          <BrandMark size={30} />
-          <span className="font-sans text-[15px] font-semibold tracking-[0.2em] text-[#F3F1EC] uppercase">
+          <BrandMark size={28} />
+          <span className="font-sans text-[13px] font-semibold tracking-[0.14em] text-[#F3F1EC] uppercase sm:text-[15px] sm:tracking-[0.2em]">
             Thalys
           </span>
         </button>
@@ -103,7 +103,7 @@ export function TopNav({
                 key={item.id}
                 type="button"
                 onClick={() => onNavigate(item.id)}
-                className={`relative whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-medium transition-colors sm:px-4 sm:text-[13px] ${
+                className={`relative whitespace-nowrap rounded-full px-2 py-1.5 text-[11px] font-medium transition-colors sm:px-4 sm:text-[13px] ${
                   active ? 'text-[#07080A]' : 'text-[#B8C0CE] hover:text-[#F3F1EC]'
                 }`}
               >
@@ -167,18 +167,20 @@ export function TopNav({
                 setTelemetryOpen(false);
                 setWalletOpen((o) => !o);
               }}
-              className="inline-flex items-center gap-2 rounded-full border border-[#D4B475]/40 bg-[#D4B475]/12 px-3 py-1.5 font-mono text-xs font-medium text-[#EAD29E] transition hover:bg-[#D4B475]/20"
+              aria-label="Connected wallet"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#D4B475]/40 bg-[#D4B475]/12 px-2.5 py-1.5 font-mono text-xs font-medium text-[#EAD29E] transition hover:bg-[#D4B475]/20 sm:gap-2 sm:px-3"
             >
-              <MetaMaskIcon className="h-3.5 w-3.5 shrink-0" />
+              <MetaMaskIcon className="h-4 w-4 shrink-0 sm:h-3.5 sm:w-3.5" />
               <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
-              <span>
+              <span className="hidden sm:inline">
                 {wallet.address.slice(0, 6)}…{wallet.address.slice(-4)}
               </span>
-              <ChevronDown className="h-3 w-3" />
+              <ChevronDown className="hidden h-3 w-3 sm:inline" />
             </button>
           ) : (
             <button
               type="button"
+              aria-label="Connect MetaMask"
               onClick={() => {
                 setTelemetryOpen(false);
                 const mm = wallet.wallets.find((w) => w.isMetaMask);
@@ -189,18 +191,11 @@ export function TopNav({
                 }
               }}
               disabled={wallet.connecting}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#D4B475] px-3.5 py-1.5 text-xs font-semibold text-[#07080A] transition hover:bg-[#EAD29E] disabled:opacity-60"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#D4B475] p-2 text-xs font-semibold text-[#07080A] transition hover:bg-[#EAD29E] disabled:opacity-60 sm:px-3.5 sm:py-1.5"
             >
               <MetaMaskIcon className="h-4 w-4 shrink-0" />
-              <span>
-                {wallet.connecting ? (
-                  'Connecting…'
-                ) : (
-                  <>
-                    <span className="sm:hidden">MetaMask</span>
-                    <span className="hidden sm:inline">Connect MetaMask</span>
-                  </>
-                )}
+              <span className="hidden sm:inline">
+                {wallet.connecting ? 'Connecting…' : 'Connect MetaMask'}
               </span>
             </button>
           )}

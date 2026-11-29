@@ -18,16 +18,16 @@ const builderFeeTenthsBps =
 const builderAddr = cleanEnv(env.VITE_HYPERLIQUID_BUILDER_ADDRESS, '');
 const validBuilderAddr = /^0x[a-fA-F0-9]{40}$/.test(builderAddr) ? builderAddr : '';
 
+const LIVE_THAL_CA = '0x715e99b710da1d8a1fb082c2650325189c984118';
+const LIVE_GMGN_URL = `https://gmgn.ai/elysium/token/${LIVE_THAL_CA}`;
+
 export const THALYS_LINKS = {
   brandName: 'Thalys',
   tokenTicker: '$THAL',
   chainName: 'Elysium Mainnet',
   chainId: 99901,
-  montraLaunchpadUrl: cleanEnv(env.VITE_MONTRA_LAUNCHPAD_URL, 'https://elysium.kinetiq.xyz'),
-  tokenContractAddress: cleanEnv(
-    env.VITE_TOKEN_CONTRACT_ADDRESS,
-    'Launching on Montra · Elysium 99901',
-  ),
+  launchpadUrl: cleanEnv(env.VITE_LAUNCHPAD_URL, LIVE_GMGN_URL),
+  tokenContractAddress: cleanEnv(env.VITE_TOKEN_CONTRACT_ADDRESS, LIVE_THAL_CA),
   twitterUrl: cleanEnv(env.VITE_TWITTER_URL, 'https://x.com/thalyshl'),
   telegramUrl: cleanEnv(env.VITE_TELEGRAM_URL, 'https://t.me/thalysfi'),
   docsUrl: cleanEnv(env.VITE_DOCS_URL, 'https://elysium.kinetiq.xyz/docs'),

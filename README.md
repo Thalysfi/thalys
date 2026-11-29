@@ -7,6 +7,7 @@
 <br /><br />
 
 [![Live App](https://img.shields.io/badge/LIVE_APP-thalysfi.com-D4B475?style=for-the-badge&logo=vercel&logoColor=07080A&labelColor=0E1015)](https://thalysfi.com)
+[![Trade THAL](https://img.shields.io/badge/ASCEND_LAUNCH-$THAL_GMGN-34D399?style=for-the-badge&labelColor=0E1015)](https://gmgn.ai/elysium/token/0x715e99b710da1d8a1fb082c2650325189c984118)
 [![Follow X](https://img.shields.io/badge/X-@thalyshl-F5F3EE?style=for-the-badge&logo=x&logoColor=F5F3EE&labelColor=0E1015)](https://x.com/thalyshl)
 [![Elysium Mainnet](https://img.shields.io/badge/ELYSIUM-Chain_99901_~100ms-34D399?style=for-the-badge&labelColor=0E1015)](https://elysium.kinetiq.xyz)
 [![Hyperliquid HIP-3](https://img.shields.io/badge/HYPERLIQUID-HIP--3_Mainnet-34D399?style=for-the-badge&labelColor=0E1015)](https://app.hyperliquid.xyz)
@@ -93,8 +94,8 @@ Copy [`.env.example`](./.env.example) to `.env.local` or configure the same `VIT
 | :--- | :--- | :--- |
 | `VITE_HYPERLIQUID_BUILDER_ADDRESS` | Optional Treasury `0x` address holding `>= 100 USDC` on Hyperliquid Perps (standard mode) to collect builder fees. Automatically falls back to `0%` fee when unset or below threshold. | `""` (`0%` fee) |
 | `VITE_HYPERLIQUID_BUILDER_FEE_TENTHS_BPS` | Builder fee in tenths of a basis point (`50` = `0.05%`, capped at `100` = `0.10%`). | `50` |
-| `VITE_MONTRA_LAUNCHPAD_URL` | Official Montra Launchpad link. | Elysium Explorer |
-| `VITE_TOKEN_CONTRACT_ADDRESS` | Official Elysium ERC-20 token contract address once live. | Launch banner |
+| `VITE_LAUNCHPAD_URL` | Official Ascend / GMGN token trading link. | `gmgn.ai/elysium/token/0x715e…4118` |
+| `VITE_TOKEN_CONTRACT_ADDRESS` | Official Elysium ERC-20 `$THAL` contract address. | `0x715e99b710da1d8a1fb082c2650325189c984118` |
 | `VITE_TWITTER_URL` | Official X / Twitter profile URL. | `https://x.com/thalyshl` |
 | `VITE_TELEGRAM_URL` | Official Telegram community URL. | `https://t.me/thalysfi` |
 | `VITE_DOCS_URL` | Documentation URL. | Elysium Docs |
@@ -105,7 +106,7 @@ A production [`vercel.json`](./vercel.json) is included for zero-config SPA rout
 
 ## V2 Roadmap
 
-Planned post-launch milestones once the token deploys on **Montra Launchpad (Elysium `99901`)**:
+Planned post-launch milestones following the **Ascend Launchpad (Elysium `99901`)** deployment (`$THAL`: `0x715e99b710da1d8a1fb082c2650325189c984118`):
 
 - **V2.1 — Token Staking, Real Yield & Live Burn Dashboard:** Elysium `99901` smart contracts routing protocol revenue (`50%` Buyback & Burn, `30%` Real Yield in `kHYPE`/`USDC` for staked holders, `20%` Curator Bounties & Treasury) with a live on-chain revenue and burn dashboard.
 - **V2.2 — Verified Basket Curators & Copy-Execution (`20%` Fee Share):** Curators publish tracked baskets to Discover with verified performance and earn `20%` of protocol fees whenever followers execute their basket.

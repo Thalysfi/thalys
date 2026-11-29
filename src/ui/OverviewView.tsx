@@ -590,20 +590,32 @@ export function OverviewView({
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
               <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[#D4B475]">
-                Thalys Holder Alignment · Montra Launchpad
+                Thalys Holder Alignment · Ascend Launchpad
               </p>
               <h2 className="mt-2 font-serif text-3xl text-[#F5F3EE] sm:text-4xl">
                 Protocol-Fee Flywheel, Not Empty Emissions.
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#B4BCCB]">
-                Aligned with Kinetiq and Montra: transparent V2 vault micro-fees (0.15%
+                Aligned with Kinetiq and Ascend: transparent V2 vault micro-fees (0.15%
                 rebalance · 0.50% annual streaming) routed programmatically. No guaranteed APY
                 claims—pure real protocol revenue.
               </p>
             </div>
-            <span className="rounded-full border border-[#D4B475]/35 bg-[#D4B475]/12 px-3.5 py-1 font-mono text-[11px] font-medium text-[#EAD29E]">
-              {THALYS_LINKS.tokenContractAddress}
-            </span>
+            <a
+              href={THALYS_LINKS.launchpadUrl}
+              target="_blank"
+              rel="noreferrer"
+              title={THALYS_LINKS.tokenContractAddress}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#D4B475]/45 bg-[#D4B475]/14 px-4 py-1.5 font-mono text-[11px] font-medium text-[#EAD29E] transition hover:bg-[#D4B475]/22"
+            >
+              <span>
+                CA: {THALYS_LINKS.tokenContractAddress.slice(0, 6)}…
+                {THALYS_LINKS.tokenContractAddress.slice(-4)}
+              </span>
+              <span className="text-[#98A1B2]">·</span>
+              <span className="text-[#34D399]">Live on Ascend / GMGN</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
           </div>
 
           <div className="grid gap-5 lg:grid-cols-2">
@@ -773,12 +785,12 @@ export function OverviewView({
           </div>
           <div className="flex flex-wrap items-center gap-5 font-mono text-[11px]">
             <a
-              href={THALYS_LINKS.montraLaunchpadUrl}
+              href={THALYS_LINKS.launchpadUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1 font-medium text-[#EAD29E] hover:text-[#F5F3EE]"
             >
-              Montra Launchpad <ArrowUpRight className="h-3 w-3" />
+              Ascend / GMGN ($THAL) <ArrowUpRight className="h-3 w-3" />
             </a>
             <a
               href={THALYS_LINKS.twitterUrl}

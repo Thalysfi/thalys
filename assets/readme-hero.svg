@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" fill="none" role="img" aria-label="Thalys — 24/7 On-Chain Stock and Pre-IPO AI ETF Composer on Elysium 99901 and Hyperliquid HIP-3">
+  <defs>
+    <clipPath id="cardClip">
+      <rect x="0" y="0" width="1280" height="360" rx="20" />
+    </clipPath>
+
+    <pattern id="quantGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="rgba(255,255,255,0.045)" stroke-width="1" />
+    </pattern>
+
+    <radialGradient id="goldAura" cx="28%" cy="18%" r="52%">
+      <stop offset="0%" stop-color="#D4B475" stop-opacity="0.22" />
+      <stop offset="55%" stop-color="#D4B475" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#07080A" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="emeraldAura" cx="84%" cy="76%" r="48%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.16" />
+      <stop offset="55%" stop-color="#34D399" stop-opacity="0.03" />
+      <stop offset="100%" stop-color="#07080A" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="goldText" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F6E8C3" />
+      <stop offset="50%" stop-color="#D4B475" />
+      <stop offset="100%" stop-color="#EAD29E" />
+    </linearGradient>
+
+    <linearGradient id="beamGold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#EAD29E" stop-opacity="0" />
+      <stop offset="50%" stop-color="#EAD29E" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#EAD29E" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="beamEmerald" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0" />
+      <stop offset="50%" stop-color="#34D399" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="navArea" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="crestGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5E5BC" />
+      <stop offset="50%" stop-color="#D4B475" />
+      <stop offset="100%" stop-color="#A88442" />
+    </linearGradient>
+
+    <linearGradient id="crestBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EAD29E" stop-opacity="0.55" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#D4B475" stop-opacity="0.35" />
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#cardClip)">
+    <!-- Obsidian Stage -->
+    <rect width="1280" height="360" fill="#07080A" />
+    <rect width="1280" height="360" fill="url(#quantGrid)" />
+
+    <!-- Breathing Ambient Studio Auras -->
+    <rect width="1280" height="360" fill="url(#goldAura)">
+      <animate attributeName="opacity" values="0.75;1;0.75" dur="8s" repeatCount="indefinite" />
+    </rect>
+    <rect width="1280" height="360" fill="url(#emeraldAura)">
+      <animate attributeName="opacity" values="0.65;1;0.65" dur="10s" repeatCount="indefinite" />
+    </rect>
+
+    <!-- Gliding Optical Grid Beams -->
+    <rect x="-260" y="96" width="260" height="1.5" fill="url(#beamGold)">
+      <animate attributeName="x" from="-260" to="1340" dur="7.5s" repeatCount="indefinite" />
+    </rect>
+    <rect x="-220" y="288" width="220" height="1.5" fill="url(#beamEmerald)">
+      <animate attributeName="x" from="-220" to="1340" dur="9.5s" begin="2.4s" repeatCount="indefinite" />
+    </rect>
+
+    <!-- Slow Rotating Classical Orbital Ring Behind Right Telemetry Card -->
+    <g transform="translate(1015 180)">
+      <circle r="158" stroke="#D4B475" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="5 7">
+        <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="42s" repeatCount="indefinite" />
+      </circle>
+      <g>
+        <circle cx="0" cy="-158" r="3" fill="#EAD29E" />
+        <circle cx="0" cy="158" r="2.5" fill="#34D399" />
+        <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="42s" repeatCount="indefinite" />
+      </g>
+    </g>
+
+    <!-- LEFT EDITORIAL BLOCK -->
+    <!-- Sculpted Ionic-T Crest + Wordmark -->
+    <g transform="translate(56 44)">
+      <rect x="0" y="0" width="42" height="42" rx="11" fill="#0E1118" stroke="url(#crestBorder)" stroke-width="1.2" />
+      <path d="M11 11.5h20a1.5 1.5 0 0 1 0 3l-2.4 1.6H13.4L11 14.5a1.5 1.5 0 0 1 0-3Z" fill="url(#crestGold)" />
+      <path d="M18.2 17.4h5.6l-1.1 13.6h-3.4l-1.1-13.6Z" fill="#F5F3EE" />
+      <rect x="20.4" y="18.2" width="1.2" height="11.2" rx="0.6" fill="#0E1118" />
+      <path d="M13.5 18.2h2.8l-.5 7.4-2.3-2.1v-5.3Z" fill="#D4B475" fill-opacity="0.45" />
+      <path d="M25.7 18.2h2.8v5.3l-2.3 2.1-.5-7.4Z" fill="#D4B475" fill-opacity="0.45" />
+
+      <text x="56" y="27" fill="#F5F3EE" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="5.5">THALYS</text>
+
+      <!-- Live Telemetry Pill -->
+      <rect x="192" y="8" width="294" height="26" rx="13" fill="#0E1118" stroke="rgba(212,180,117,0.34)" stroke-width="1" />
+      <circle cx="208" cy="21" r="4" fill="#34D399">
+        <animate attributeName="opacity" values="1;0.35;1" dur="2.2s" repeatCount="indefinite" />
+      </circle>
+      <text x="220" y="25" fill="#EAD29E" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600" letter-spacing="0.9">ELYSIUM 99901 · HYPERLIQUID HIP-3</text>
+    </g>
+
+    <!-- Editorial Headline -->
+    <text x="56" y="156" fill="#F5F3EE" font-family="Georgia, 'Times New Roman', serif" font-size="46" font-weight="400" letter-spacing="-0.5">
+      Compose 24/7 Wall Street
+    </text>
+    <text x="56" y="210" fill="url(#goldText)" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="46" font-weight="400" letter-spacing="-0.5">
+      &amp; Pre-IPO AI
+      <tspan fill="#F5F3EE" font-style="normal"> ETFs.</tspan>
+    </text>
+
+    <!-- Subcopy -->
+    <text x="56" y="250" fill="#B8C0CE" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15">
+      Non-custodial multi-leg stock baskets, 24/7 Quant Lab, &amp; 100ms Elysium settlement.
+    </text>
+
+    <!-- Asset Chips Row -->
+    <g transform="translate(56 278)" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="600">
+      <rect x="0" y="0" width="106" height="30" rx="8" fill="#0E1118" stroke="rgba(255,255,255,0.11)" />
+      <text x="14" y="19" fill="#F5F3EE">NVDA <tspan fill="#34D399">HIP-3</tspan></text>
+
+      <rect x="116" y="0" width="108" height="30" rx="8" fill="#0E1118" stroke="rgba(255,255,255,0.11)" />
+      <text x="130" y="19" fill="#F5F3EE">ANT <tspan fill="#EAD29E">Pre-IPO</tspan></text>
+
+      <rect x="234" y="0" width="114" height="30" rx="8" fill="#0E1118" stroke="rgba(255,255,255,0.11)" />
+      <text x="248" y="19" fill="#F5F3EE">SPCX <tspan fill="#EAD29E">Pre-IPO</tspan></text>
+
+      <rect x="358" y="0" width="108" height="30" rx="8" fill="#0E1118" stroke="rgba(255,255,255,0.11)" />
+      <text x="372" y="19" fill="#F5F3EE">OAI <tspan fill="#EAD29E">Pre-IPO</tspan></text>
+
+      <rect x="476" y="0" width="114" height="30" rx="8" fill="#0E1118" stroke="rgba(52,211,153,0.32)" />
+      <text x="490" y="19" fill="#F5F3EE">HYPE <tspan fill="#34D399">~100ms</tspan></text>
+    </g>
+
+    <!-- RIGHT SYNTHETIC NAV TERMINAL CARD -->
+    <g transform="translate(822 44)">
+      <rect x="0" y="0" width="402" height="272" rx="18" fill="#0D1017" fill-opacity="0.94" stroke="rgba(212,180,117,0.28)" stroke-width="1.2" />
+
+      <!-- Header -->
+      <rect x="18" y="18" width="68" height="22" rx="6" fill="rgba(212,180,117,0.14)" stroke="rgba(212,180,117,0.4)" />
+      <text x="30" y="33" fill="#EAD29E" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" font-weight="600">AI-247</text>
+      <text x="98" y="33" fill="#98A1B2" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11">5 Assets · 100% Non-Custodial</text>
+
+      <text x="18" y="68" fill="#F5F3EE" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="600">AI Frontier &amp; Compute</text>
+      <text x="384" y="66" text-anchor="end" fill="#34D399" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="700">24/7 LIVE</text>
+
+      <!-- Subtle Chart Grid -->
+      <line x1="18" y1="104" x2="384" y2="104" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 4" />
+      <line x1="18" y1="146" x2="384" y2="146" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 4" />
+      <line x1="18" y1="188" x2="384" y2="188" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 4" />
+
+      <!-- Benchmark Dashed Line (S&P 500) -->
+      <path d="M 22 178 C 72 175, 112 168, 162 172 C 218 176, 266 164, 316 158 C 344 155, 364 152, 378 150"
+            fill="none" stroke="#98A1B2" stroke-opacity="0.5" stroke-width="1.5" stroke-dasharray="4 4" />
+
+      <!-- Synthetic NAV Area + Animated Line -->
+      <path d="M 22 176 C 58 164, 88 124, 122 132 C 158 140, 186 158, 222 138 C 258 118, 294 128, 332 108 C 354 96, 368 94, 378 90 L 378 198 L 22 198 Z"
+            fill="url(#navArea)" />
+      <path d="M 22 176 C 58 164, 88 124, 122 132 C 158 140, 186 158, 222 138 C 258 118, 294 128, 332 108 C 354 96, 368 94, 378 90"
+            fill="none" stroke="#34D399" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="460" stroke-dashoffset="0">
+        <animate attributeName="stroke-dashoffset" values="460;0;0" keyTimes="0;0.35;1" dur="6s" repeatCount="indefinite" />
+      </path>
+
+      <!-- Live Pulsing Endpoint Dot -->
+      <circle cx="378" cy="90" r="8" fill="#34D399" fill-opacity="0.22">
+        <animate attributeName="r" values="5;11;5" dur="2.4s" repeatCount="indefinite" />
+        <animate attributeName="fill-opacity" values="0.35;0.06;0.35" dur="2.4s" repeatCount="indefinite" />
+      </circle>
+      <circle cx="378" cy="90" r="3.5" fill="#6EE7B7" />
+
+      <!-- Bottom Telemetry Strip inside Card -->
+      <rect x="18" y="214" width="366" height="40" rx="10" fill="#080A0F" stroke="rgba(255,255,255,0.07)" />
+      <text x="32" y="238" fill="#98A1B2" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11">QUANT LAB</text>
+      <text x="116" y="238" fill="#EAD29E" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" font-weight="600">YIELD RADAR · CORR MATRIX · BETA</text>
+    </g>
+
+    <!-- Outer Hairline Border -->
+    <rect x="0.75" y="0.75" width="1278.5" height="358.5" rx="19.5" stroke="rgba(212,180,117,0.24)" stroke-width="1.5" />
+  </g>
+</svg>

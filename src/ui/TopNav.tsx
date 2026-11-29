@@ -1,11 +1,46 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Activity, ChevronDown, LogOut, PlusCircle, ShieldCheck, Wallet } from 'lucide-react';
+import {
+  Activity,
+  ChevronDown,
+  ExternalLink,
+  LogOut,
+  PlusCircle,
+  ShieldCheck,
+} from 'lucide-react';
 import { ASSET_MAP, TAPE_TICKERS, type AssetMarketCtx } from '../data/assets';
 import type { ElysiumTelemetry } from '../data/elysium';
 import type { WalletState } from '../hooks/useWallet';
 import { BrandMark } from './BrandMark';
 import { fmtPrice, fmtSignedPct, fmtUsd } from './format';
+
+function MetaMaskIcon({ className = 'h-4 w-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+      <path d="M27.3 4.2 17.6 11.4l1.8-4.2 7.9-3Z" fill="#E17726" />
+      <path d="M4.7 4.2l9.6 7.3-1.7-4.3-7.9-3Z" fill="#E27625" />
+      <path d="M23.8 21.8l-2.6 4 5.5 1.5 1.6-5.4-4.5-.1Z" fill="#E27625" />
+      <path d="M3.7 21.9l1.6 5.4 5.5-1.5-2.6-4-4.5.1Z" fill="#E27625" />
+      <path d="M10.5 14.3 9 16.6l5.4.2-.2-5.9-3.7 3.4Z" fill="#E27625" />
+      <path d="M21.5 14.3l-3.8-3.5-.1 6 5.4-.2-1.5-2.3Z" fill="#E27625" />
+      <path d="M10.8 25.8l3.3-1.6-2.9-2.2-.4 3.8Z" fill="#D5BFB2" />
+      <path d="M17.9 24.2l3.3 1.6-.4-3.8-2.9 2.2Z" fill="#D5BFB2" />
+      <path d="M14.1 24.2l.4-2.8h3l.4 2.8-1.9 1.3-1.9-1.3Z" fill="#C0AC9D" />
+      <path d="M14.2 19.6l-3-1 2.1-1 .9 2Z" fill="#233447" />
+      <path d="M17.8 19.6l.9-2 2.1 1-3 1Z" fill="#233447" />
+    </svg>
+  );
+}
+
+function formatChainLabel(chainIdHex: string | null): string {
+  if (!chainIdHex) return 'EVM Connected';
+  const id = parseInt(chainIdHex, 16);
+  if (id === 99901) return 'Elysium 99901';
+  if (id === 1) return 'Ethereum';
+  if (id === 42161) return 'Arbitrum';
+  if (id === 999) return 'HyperEVM';
+  return Number.isFinite(id) ? `Chain #${id}` : 'EVM Connected';
+}
 
 export type AppView = 'overview' | 'discover' | 'composer';
 
@@ -132,8 +167,9 @@ export function TopNav({
                 setTelemetryOpen(false);
                 setWalletOpen((o) => !o);
               }}
-              className="hidden items-center gap-2 rounded-full border border-[#D4B475]/40 bg-[#D4B475]/12 px-3.5 py-1.5 font-mono text-xs font-medium text-[#EAD29E] transition hover:bg-[#D4B475]/20 sm:inline-flex"
+              className="inline-flex items-center gap-2 rounded-full border border-[#D4B475]/40 bg-[#D4B475]/12 px-3 py-1.5 font-mono text-xs font-medium text-[#EAD29E] transition hover:bg-[#D4B475]/20"
             >
+              <MetaMaskIcon className="h-3.5 w-3.5 shrink-0" />
               <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
               <span>
                 {wallet.address.slice(0, 6)}…{wallet.address.slice(-4)}
@@ -143,14 +179,143 @@ export function TopNav({
           ) : (
             <button
               type="button"
-              onClick={() => wallet.connect()}
+              onClick={() => {
+                setTelemetryOpen(false);
+                const mm = wallet.wallets.find((w) => w.isMetaMask);
+                if (mm && wallet.wallets.length === 1) {
+                  void wallet.connect(mm);
+                } else {
+                  setWalletOpen((o) => !o);
+                }
+              }}
               disabled={wallet.connecting}
-              className="hidden items-center gap-1.5 rounded-full bg-[#D4B475] px-4 py-1.5 text-xs font-semibold text-[#07080A] transition hover:bg-[#EAD29E] disabled:opacity-60 sm:inline-flex"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#D4B475] px-3.5 py-1.5 text-xs font-semibold text-[#07080A] transition hover:bg-[#EAD29E] disabled:opacity-60"
             >
-              <Wallet className="h-3.5 w-3.5" />
-              <span>{wallet.connecting ? 'Connecting…' : 'Connect Wallet'}</span>
+              <MetaMaskIcon className="h-4 w-4 shrink-0" />
+              <span>
+                {wallet.connecting ? (
+                  'Connecting…'
+                ) : (
+                  <>
+                    <span className="sm:hidden">MetaMask</span>
+                    <span className="hidden sm:inline">Connect MetaMask</span>
+                  </>
+                )}
+              </span>
             </button>
           )}
+
+          {/* MetaMask / EVM Wallet Connect Popover (when not connected) */}
+          <AnimatePresence>
+            {walletOpen && !wallet.address && (
+              <motion.div
+                initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                transition={{ duration: 0.16 }}
+                className="absolute right-0 top-12 z-50 w-76 rounded-2xl border border-white/[0.1] bg-[#0E1118]/95 p-4 shadow-2xl backdrop-blur-xl"
+              >
+                <div className="flex items-center justify-between border-b border-white/[0.07] pb-2.5">
+                  <span className="text-xs font-semibold text-[#F5F3EE]">
+                    Connect Browser Wallet
+                  </span>
+                  <span className="font-mono text-[10px] text-[#34D399]">Non-Custodial</span>
+                </div>
+
+                <div className="mt-3 space-y-2">
+                  {/* MetaMask Extension (always pinned first) */}
+                  {(() => {
+                    const mm = wallet.wallets.find((w) => w.isMetaMask);
+                    return mm ? (
+                      <button
+                        type="button"
+                        disabled={wallet.connecting}
+                        onClick={async () => {
+                          await wallet.connect(mm);
+                          setWalletOpen(false);
+                        }}
+                        className="flex w-full items-center justify-between rounded-xl border border-[#D4B475]/40 bg-[#D4B475]/[0.09] px-3 py-2.5 text-left transition hover:bg-[#D4B475]/[0.16]"
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <MetaMaskIcon className="h-5 w-5" />
+                          <span>
+                            <span className="block text-xs font-semibold text-[#F5F3EE]">
+                              MetaMask
+                            </span>
+                            <span className="block font-mono text-[10px] text-[#34D399]">
+                              Extension Detected
+                            </span>
+                          </span>
+                        </span>
+                        <span className="rounded-full bg-[#D4B475]/20 px-2 py-0.5 font-mono text-[9px] font-semibold uppercase text-[#EAD29E]">
+                          Primary
+                        </span>
+                      </button>
+                    ) : (
+                      <a
+                        href="https://metamask.io/download/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex w-full items-center justify-between rounded-xl border border-[#D4B475]/35 bg-[#D4B475]/[0.07] px-3 py-2.5 text-left transition hover:bg-[#D4B475]/[0.14]"
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <MetaMaskIcon className="h-5 w-5" />
+                          <span>
+                            <span className="block text-xs font-semibold text-[#F5F3EE]">
+                              Install MetaMask
+                            </span>
+                            <span className="block font-mono text-[10px] text-[#98A1B2]">
+                              Chrome · Brave · Edge · Firefox
+                            </span>
+                          </span>
+                        </span>
+                        <ExternalLink className="h-3.5 w-3.5 text-[#EAD29E]" />
+                      </a>
+                    );
+                  })()}
+
+                  {/* Other detected EIP-6963 browser extensions (if any) */}
+                  {wallet.wallets
+                    .filter((w) => !w.isMetaMask)
+                    .map((w) => (
+                      <button
+                        key={w.id}
+                        type="button"
+                        disabled={wallet.connecting}
+                        onClick={async () => {
+                          await wallet.connect(w);
+                          setWalletOpen(false);
+                        }}
+                        className="flex w-full items-center justify-between rounded-xl border border-white/[0.08] bg-[#141720] px-3 py-2 text-left transition hover:border-white/20"
+                      >
+                        <span className="flex items-center gap-2.5">
+                          {w.icon ? (
+                            <img src={w.icon} alt="" className="h-5 w-5 rounded" />
+                          ) : (
+                            <span className="flex h-5 w-5 items-center justify-center rounded bg-white/10 font-mono text-[10px] text-[#F5F3EE]">
+                              {w.name.slice(0, 1)}
+                            </span>
+                          )}
+                          <span className="text-xs font-medium text-[#F5F3EE]">{w.name}</span>
+                        </span>
+                        <span className="font-mono text-[10px] text-[#98A1B2]">Detected</span>
+                      </button>
+                    ))}
+                </div>
+
+                {wallet.error && (
+                  <p className="mt-2.5 rounded-lg border border-[#F87171]/30 bg-[#F87171]/10 px-2.5 py-1.5 text-[11px] text-[#F87171]">
+                    {wallet.error}
+                  </p>
+                )}
+
+                <p className="mt-3 text-[11px] leading-relaxed text-[#98A1B2]">
+                  Connects directly via EIP-6963 / MetaMask Extension. Funds stay 100% in your
+                  Hyperliquid account.
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Connected Wallet Popover */}
           <AnimatePresence>
@@ -160,12 +325,21 @@ export function TopNav({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 6, scale: 0.98 }}
                 transition={{ duration: 0.16 }}
-                className="absolute right-0 top-12 z-50 w-72 rounded-2xl border border-white/[0.1] bg-[#0E1118]/95 p-4 shadow-2xl backdrop-blur-xl"
+                className="absolute right-0 top-12 z-50 w-76 rounded-2xl border border-white/[0.1] bg-[#0E1118]/95 p-4 shadow-2xl backdrop-blur-xl"
               >
                 <div className="flex items-center justify-between border-b border-white/[0.07] pb-2.5">
-                  <span className="font-mono text-xs font-semibold text-[#F5F3EE]">
-                    {wallet.address.slice(0, 6)}…{wallet.address.slice(-4)}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <MetaMaskIcon className="h-4 w-4" />
+                    <div>
+                      <span className="block font-mono text-xs font-semibold text-[#F5F3EE]">
+                        {wallet.address.slice(0, 6)}…{wallet.address.slice(-4)}
+                      </span>
+                      <span className="block font-mono text-[10px] text-[#98A1B2]">
+                        {wallet.activeWalletName ?? 'MetaMask'} ·{' '}
+                        {formatChainLabel(wallet.chainIdHex)}
+                      </span>
+                    </div>
+                  </div>
                   <span className="inline-flex items-center gap-1 rounded-full bg-[#34D399]/15 px-2 py-0.5 font-mono text-[10px] text-[#34D399]">
                     <ShieldCheck className="h-3 w-3" />
                     {wallet.agentKey ? 'Session Ready' : 'Read-Only'}
@@ -203,6 +377,12 @@ export function TopNav({
                   </div>
                 </dl>
 
+                {wallet.error && (
+                  <p className="mt-2.5 rounded-lg border border-[#F87171]/30 bg-[#F87171]/10 px-2.5 py-1.5 text-[11px] text-[#F87171]">
+                    {wallet.error}
+                  </p>
+                )}
+
                 <div className="mt-4 space-y-2 border-t border-white/[0.07] pt-3">
                   <button
                     type="button"
@@ -210,7 +390,9 @@ export function TopNav({
                     className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/[0.1] bg-[#141720] py-2 font-mono text-[11px] text-[#F5F3EE] transition hover:border-[#D4B475]/45"
                   >
                     <PlusCircle className="h-3.5 w-3.5 text-[#34D399]" />
-                    Add / Switch Elysium 99901
+                    {wallet.chainIdHex === '0x1863d'
+                      ? 'Elysium 99901 Active'
+                      : 'Add / Switch Elysium 99901'}
                   </button>
                   <button
                     type="button"

@@ -204,21 +204,161 @@ export async function checkBuilderFeeApproved(
   }
 }
 
-export function getInjectedProvider(): EIP1193Provider | null {
-  const eth = (window as unknown as { ethereum?: EIP1193Provider }).ethereum;
-  return eth ?? null;
+export interface DiscoveredWallet {
+  id: string;
+  rdns: string;
+  name: string;
+  icon?: string;
+  isMetaMask: boolean;
+  provider: EIP1193Provider;
 }
 
-/** Adds or switches the user's browser wallet to Elysium Mainnet (Chain ID 99901). */
+interface LegacyInjectedProvider extends EIP1193Provider {
+  isMetaMask?: boolean;
+  isRabby?: boolean;
+  isBraveWallet?: boolean;
+  isOkxWallet?: boolean;
+  isCoinbaseWallet?: boolean;
+  isPhantom?: boolean;
+  providers?: LegacyInjectedProvider[];
+}
+
+interface Eip6963ProviderDetail {
+  info: {
+    uuid: string;
+    name: string;
+    icon: string;
+    rdns: string;
+  };
+  provider: EIP1193Provider;
+}
+
+const METAMASK_RDNS = new Set(['io.metamask', 'io.metamask.flask', 'io.metamask.mmi']);
+
+export function isStrictMetaMask(rdns: string | undefined, provider?: LegacyInjectedProvider): boolean {
+  if (rdns && METAMASK_RDNS.has(rdns.toLowerCase())) return true;
+  if (!provider) return false;
+  return Boolean(
+    provider.isMetaMask &&
+      !provider.isRabby &&
+      !provider.isBraveWallet &&
+      !provider.isOkxWallet &&
+      !provider.isCoinbaseWallet &&
+      !provider.isPhantom,
+  );
+}
+
+/** Pure selector that always ranks MetaMask Extension first ahead of other injected wallets. */
+export function sortAndSelectWallets(wallets: DiscoveredWallet[]): {
+  sorted: DiscoveredWallet[];
+  preferred: DiscoveredWallet | null;
+} {
+  const seen = new Set<EIP1193Provider>();
+  const deduped: DiscoveredWallet[] = [];
+  for (const w of wallets) {
+    if (seen.has(w.provider)) continue;
+    seen.add(w.provider);
+    deduped.push(w);
+  }
+  const sorted = [...deduped].sort((a, b) => {
+    if (a.isMetaMask !== b.isMetaMask) return a.isMetaMask ? -1 : 1;
+    return a.name.localeCompare(b.name);
+  });
+  return { sorted, preferred: sorted[0] ?? null };
+}
+
+let activeProvider: EIP1193Provider | null = null;
+const eip6963Map = new Map<string, DiscoveredWallet>();
+let eip6963Initialized = false;
+const walletListeners = new Set<() => void>();
+
+function initEip6963(): void {
+  if (eip6963Initialized || typeof window === 'undefined') return;
+  eip6963Initialized = true;
+  window.addEventListener('eip6963:announceProvider', ((event: CustomEvent<Eip6963ProviderDetail>) => {
+    const detail = event.detail;
+    if (!detail?.provider || !detail?.info) return;
+    const key = detail.info.rdns || detail.info.uuid;
+    eip6963Map.set(key, {
+      id: key,
+      rdns: detail.info.rdns,
+      name: detail.info.name,
+      icon: detail.info.icon,
+      isMetaMask: isStrictMetaMask(detail.info.rdns, detail.provider as LegacyInjectedProvider),
+      provider: detail.provider,
+    });
+    for (const cb of walletListeners) cb();
+  }) as EventListener);
+  window.dispatchEvent(new Event('eip6963:requestProvider'));
+}
+
+export function subscribeDiscoveredWallets(cb: () => void): () => void {
+  initEip6963();
+  walletListeners.add(cb);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('eip6963:requestProvider'));
+  }
+  return () => {
+    walletListeners.delete(cb);
+  };
+}
+
+/** Discovers installed browser wallets via EIP-6963 + legacy window.ethereum, prioritizing MetaMask Extension. */
+export function getDiscoveredWallets(): DiscoveredWallet[] {
+  if (typeof window === 'undefined') return [];
+  initEip6963();
+  const list: DiscoveredWallet[] = [...eip6963Map.values()];
+
+  const eth = (window as unknown as { ethereum?: LegacyInjectedProvider }).ethereum;
+  if (eth) {
+    const legacyList = Array.isArray(eth.providers) && eth.providers.length > 0 ? eth.providers : [eth];
+    for (const p of legacyList) {
+      const mm = isStrictMetaMask(undefined, p);
+      list.push({
+        id: mm ? 'legacy-metamask' : 'legacy-injected',
+        rdns: mm ? 'io.metamask' : 'injected.ethereum',
+        name: mm
+          ? 'MetaMask'
+          : p.isRabby
+            ? 'Rabby Wallet'
+            : p.isCoinbaseWallet
+              ? 'Coinbase Wallet'
+              : p.isOkxWallet
+                ? 'OKX Wallet'
+                : 'Browser Wallet',
+        isMetaMask: mm,
+        provider: p,
+      });
+    }
+  }
+
+  return sortAndSelectWallets(list).sorted;
+}
+
+export function setActiveProvider(provider: EIP1193Provider | null): void {
+  activeProvider = provider;
+}
+
+export function getInjectedProvider(): EIP1193Provider | null {
+  if (activeProvider) return activeProvider;
+  const wallets = getDiscoveredWallets();
+  return wallets[0]?.provider ?? null;
+}
+
+/** Adds or switches the connected wallet (MetaMask Extension) to Elysium Mainnet (Chain ID 99901). */
 export async function addOrSwitchElysiumNetwork(): Promise<void> {
   const provider = getInjectedProvider();
-  if (!provider) throw new Error('No browser wallet detected. Install MetaMask, Rabby, or OKX Wallet.');
+  if (!provider) throw new Error('MetaMask Extension not detected. Install MetaMask to continue.');
   try {
     await provider.request({
       method: 'wallet_switchEthereumChain',
       params: [{ chainId: '0x1863d' }],
     });
-  } catch {
+  } catch (err) {
+    const code = (err as { code?: number })?.code;
+    if (code === 4001) {
+      throw new Error('Network switch rejected in MetaMask.');
+    }
     await provider.request({
       method: 'wallet_addEthereumChain',
       params: [

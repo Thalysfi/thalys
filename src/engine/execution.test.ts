@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import type { EIP1193Provider } from 'viem';
 import type { AssetMarketCtx } from '../data/assets';
+import { isStrictMetaMask, sortAndSelectWallets } from '../data/hyperliquidExec';
 import {
   buildClosePositionOrder,
   planBasketOrders,
@@ -178,5 +180,34 @@ describe('buildClosePositionOrder', () => {
     expect(closeShort.r).toBe(true);
     expect(closeShort.s).toBe('10');
     expect(Number(closeShort.p)).toBeGreaterThan(64.5);
+  });
+});
+
+describe('MetaMask EIP-6963 provider selection', () => {
+  it('ranks MetaMask strictly first ahead of other wallets and deduplicates providers', () => {
+    const rabbyProv = { request: async () => [] } as unknown as EIP1193Provider;
+    const mmProv = { request: async () => [] } as unknown as EIP1193Provider;
+    const phantomProv = { request: async () => [] } as unknown as EIP1193Provider;
+
+    expect(isStrictMetaMask('io.metamask')).toBe(true);
+    expect(isStrictMetaMask('io.rabby')).toBe(false);
+    expect(
+      isStrictMetaMask(undefined, {
+        ...(rabbyProv as object),
+        isMetaMask: true,
+        isRabby: true,
+      } as never),
+    ).toBe(false);
+
+    const { sorted, preferred } = sortAndSelectWallets([
+      { id: 'io.rabby', rdns: 'io.rabby', name: 'Rabby Wallet', isMetaMask: false, provider: rabbyProv },
+      { id: 'app.phantom', rdns: 'app.phantom', name: 'Phantom', isMetaMask: false, provider: phantomProv },
+      { id: 'io.metamask', rdns: 'io.metamask', name: 'MetaMask', isMetaMask: true, provider: mmProv },
+      { id: 'legacy-mm', rdns: 'io.metamask', name: 'MetaMask', isMetaMask: true, provider: mmProv },
+    ]);
+
+    expect(sorted).toHaveLength(3);
+    expect(preferred?.rdns).toBe('io.metamask');
+    expect(sorted[0].provider).toBe(mmProv);
   });
 });

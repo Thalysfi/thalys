@@ -298,19 +298,33 @@ export function ExecuteBasketModal({
             {/* Footer Action Bar */}
             <div className="border-t border-white/[0.08] bg-[#090B0F] px-5 py-4">
               {!wallet.address ? (
-                <button
-                  type="button"
-                  disabled={wallet.connecting}
-                  onClick={() => wallet.connect()}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#D4B475] py-3 text-sm font-semibold text-[#07080A] transition hover:bg-[#EAD29E] disabled:opacity-60"
-                >
-                  {wallet.connecting ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
+                wallet.hasInjectedWallet ? (
+                  <button
+                    type="button"
+                    disabled={wallet.connecting}
+                    onClick={() => wallet.connect()}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#D4B475] py-3 text-sm font-semibold text-[#07080A] transition hover:bg-[#EAD29E] disabled:opacity-60"
+                  >
+                    {wallet.connecting ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Wallet className="h-4 w-4" />
+                    )}
+                    {wallet.metaMaskDetected
+                      ? 'Connect MetaMask to Execute'
+                      : 'Connect Browser Wallet to Execute'}
+                  </button>
+                ) : (
+                  <a
+                    href="https://metamask.io/download/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#D4B475] py-3 text-sm font-semibold text-[#07080A] transition hover:bg-[#EAD29E]"
+                  >
                     <Wallet className="h-4 w-4" />
-                  )}
-                  Connect Wallet to Execute
-                </button>
+                    Install MetaMask Extension to Execute
+                  </a>
+                )
               ) : !wallet.agentKey ? (
                 <button
                   type="button"

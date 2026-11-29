@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { EIP1193Provider } from 'viem';
 import {
   addOrSwitchElysiumNetwork,
   authorizeNonCustodialSession,
@@ -6,7 +7,10 @@ import {
   fetchAssetExecutionMeta,
   fetchUserElysiumBalances,
   fetchUserHyperliquidAccount,
-  getInjectedProvider,
+  getDiscoveredWallets,
+  setActiveProvider,
+  subscribeDiscoveredWallets,
+  type DiscoveredWallet,
   type ElysiumWalletBalances,
   type HyperliquidAccountState,
 } from '../data/hyperliquidExec';
@@ -17,6 +21,10 @@ const AGENT_STORAGE_PREFIX = 'thalys_hl_agent_v1_';
 
 export interface WalletState {
   address: `0x${string}` | null;
+  chainIdHex: string | null;
+  activeWalletName: string | null;
+  wallets: DiscoveredWallet[];
+  metaMaskDetected: boolean;
   connecting: boolean;
   authorizing: boolean;
   agentKey: `0x${string}` | null;
@@ -26,7 +34,7 @@ export interface WalletState {
   elysiumBalances: ElysiumWalletBalances;
   execMeta: Record<string, AssetExecutionMeta>;
   hasInjectedWallet: boolean;
-  connect: () => Promise<void>;
+  connect: (preferred?: DiscoveredWallet) => Promise<void>;
   disconnect: () => void;
   authorizeSession: () => Promise<boolean>;
   refreshAccount: () => Promise<void>;
@@ -44,6 +52,9 @@ function loadSessionAgent(addr: string): `0x${string}` | null {
 
 export function useWallet(): WalletState {
   const [address, setAddress] = useState<`0x${string}` | null>(null);
+  const [chainIdHex, setChainIdHex] = useState<string | null>(null);
+  const [activeWalletName, setActiveWalletName] = useState<string | null>(null);
+  const [wallets, setWallets] = useState<DiscoveredWallet[]>(() => getDiscoveredWallets());
   const [connecting, setConnecting] = useState(false);
   const [authorizing, setAuthorizing] = useState(false);
   const [agentKey, setAgentKey] = useState<`0x${string}` | null>(null);
@@ -55,7 +66,76 @@ export function useWallet(): WalletState {
     kHypeBalance: null,
   });
   const [execMeta, setExecMeta] = useState<Record<string, AssetExecutionMeta>>({});
-  const hasInjectedWallet = typeof window !== 'undefined' && getInjectedProvider() !== null;
+  const connectedProviderRef = useRef<EIP1193Provider | null>(null);
+  const autoCheckedRef = useRef(false);
+
+  const metaMaskDetected = wallets.some((w) => w.isMetaMask);
+  const hasInjectedWallet = wallets.length > 0;
+
+  // Listen for EIP-6963 browser wallet announcements (MetaMask Extension, Rabby, OKX, etc.)
+  useEffect(() => {
+    setWallets(getDiscoveredWallets());
+    return subscribeDiscoveredWallets(() => {
+      setWallets(getDiscoveredWallets());
+    });
+  }, []);
+
+  // Passively restore an already-authorized MetaMask session without triggering any popup
+  useEffect(() => {
+    if (autoCheckedRef.current || wallets.length === 0 || address) return;
+    autoCheckedRef.current = true;
+    const preferred = wallets.find((w) => w.isMetaMask) ?? wallets[0];
+    if (!preferred) return;
+    let active = true;
+    preferred.provider
+      .request({ method: 'eth_accounts' })
+      .then(async (accs) => {
+        const list = accs as `0x${string}`[];
+        if (!active || !list || !list[0]) return;
+        setActiveProvider(preferred.provider);
+        connectedProviderRef.current = preferred.provider;
+        setActiveWalletName(preferred.name);
+        setAddress(list[0]);
+        const cid = (await preferred.provider
+          .request({ method: 'eth_chainId' })
+          .catch(() => null)) as string | null;
+        if (active && cid) setChainIdHex(cid.toLowerCase());
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [wallets, address]);
+
+  // Keep MetaMask account and active network synced if changed inside the extension popup
+  useEffect(() => {
+    const provider = connectedProviderRef.current;
+    if (!provider || !address) return;
+
+    const handleAccountsChanged = (accs: `0x${string}`[]) => {
+      const list = Array.isArray(accs) ? accs : [];
+      if (list.length === 0) {
+        setActiveProvider(null);
+        connectedProviderRef.current = null;
+        setAddress(null);
+        setActiveWalletName(null);
+        setAgentKey(null);
+      } else {
+        setAddress(list[0]);
+      }
+    };
+
+    const handleChainChanged = (cid: string) => {
+      if (typeof cid === 'string') setChainIdHex(cid.toLowerCase());
+    };
+
+    provider.on?.('accountsChanged', handleAccountsChanged);
+    provider.on?.('chainChanged', handleChainChanged);
+    return () => {
+      provider.removeListener?.('accountsChanged', handleAccountsChanged);
+      provider.removeListener?.('chainChanged', handleChainChanged);
+    };
+  }, [address]);
 
   // Load Hyperliquid & HIP-3 asset IDs once for instant order planning
   useEffect(() => {
@@ -96,27 +176,48 @@ export function useWallet(): WalletState {
     return () => window.clearInterval(timer);
   }, [address, refreshAccount]);
 
-  const connect = useCallback(async () => {
-    setError(null);
-    const provider = getInjectedProvider();
-    if (!provider) {
-      setError('No EVM wallet detected. Install MetaMask, Rabby, or OKX Wallet.');
-      return;
-    }
-    setConnecting(true);
-    try {
-      const accounts = (await provider.request({
-        method: 'eth_requestAccounts',
-      })) as `0x${string}`[];
-      if (accounts && accounts[0]) {
-        setAddress(accounts[0]);
+  const connect = useCallback(
+    async (preferred?: DiscoveredWallet) => {
+      setError(null);
+      const currentWallets = getDiscoveredWallets();
+      const target =
+        preferred ?? currentWallets.find((w) => w.isMetaMask) ?? currentWallets[0] ?? null;
+
+      if (!target) {
+        setError('MetaMask Extension not detected. Install MetaMask to connect.');
+        return;
       }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Wallet connection rejected.');
-    } finally {
-      setConnecting(false);
-    }
-  }, []);
+
+      setConnecting(true);
+      try {
+        setActiveProvider(target.provider);
+        connectedProviderRef.current = target.provider;
+        const accounts = (await target.provider.request({
+          method: 'eth_requestAccounts',
+        })) as `0x${string}`[];
+        if (accounts && accounts[0]) {
+          setAddress(accounts[0]);
+          setActiveWalletName(target.name);
+          const cid = (await target.provider
+            .request({ method: 'eth_chainId' })
+            .catch(() => null)) as string | null;
+          if (cid) setChainIdHex(cid.toLowerCase());
+        }
+      } catch (e) {
+        const code = (e as { code?: number })?.code;
+        if (code === 4001) {
+          setError('Connection rejected in MetaMask.');
+        } else if (code === -32002) {
+          setError('MetaMask connection request already open — check your browser extension.');
+        } else {
+          setError(e instanceof Error ? e.message : 'Wallet connection rejected.');
+        }
+      } finally {
+        setConnecting(false);
+      }
+    },
+    [],
+  );
 
   const disconnect = useCallback(() => {
     if (address) {
@@ -126,7 +227,11 @@ export function useWallet(): WalletState {
         // ignore
       }
     }
+    setActiveProvider(null);
+    connectedProviderRef.current = null;
     setAddress(null);
+    setChainIdHex(null);
+    setActiveWalletName(null);
     setAgentKey(null);
     setHlAccount(null);
     setError(null);
@@ -150,7 +255,14 @@ export function useWallet(): WalletState {
       }
       return true;
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Session authorization failed.');
+      const code = (e as { code?: number })?.code;
+      setError(
+        code === 4001
+          ? 'Signature rejected in MetaMask.'
+          : e instanceof Error
+            ? e.message
+            : 'Session authorization failed.',
+      );
       return false;
     } finally {
       setAuthorizing(false);
@@ -161,6 +273,13 @@ export function useWallet(): WalletState {
     setError(null);
     try {
       await addOrSwitchElysiumNetwork();
+      const provider = connectedProviderRef.current;
+      if (provider) {
+        const cid = (await provider
+          .request({ method: 'eth_chainId' })
+          .catch(() => null)) as string | null;
+        if (cid) setChainIdHex(cid.toLowerCase());
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not add Elysium network.');
     }
@@ -168,6 +287,10 @@ export function useWallet(): WalletState {
 
   return {
     address,
+    chainIdHex,
+    activeWalletName,
+    wallets,
+    metaMaskDetected,
     connecting,
     authorizing,
     agentKey,

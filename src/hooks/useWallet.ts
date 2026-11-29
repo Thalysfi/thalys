@@ -50,6 +50,20 @@ function loadSessionAgent(addr: string): `0x${string}` | null {
   }
 }
 
+export function formatWalletError(err: unknown, fallback: string): string {
+  const code = (err as { code?: number })?.code;
+  if (code === 4001) return 'Request rejected in MetaMask.';
+  if (code === -32002) {
+    return 'MetaMask request already open — check your browser extension.';
+  }
+  const raw = err instanceof Error ? err.message : fallback;
+  if (/must deposit before performing actions/i.test(raw)) {
+    return 'Hyperliquid account has $0 balance. Deposit USDC on Hyperliquid first to authorize live trading.';
+  }
+  // Strip raw 42-char addresses appended by exchange errors so alerts stay compact and readable
+  return raw.replace(/\s*User:\s*0x[a-fA-F0-9]{40}\.?/gi, '').trim() || fallback;
+}
+
 export function useWallet(): WalletState {
   const [address, setAddress] = useState<`0x${string}` | null>(null);
   const [chainIdHex, setChainIdHex] = useState<string | null>(null);
@@ -204,14 +218,7 @@ export function useWallet(): WalletState {
           if (cid) setChainIdHex(cid.toLowerCase());
         }
       } catch (e) {
-        const code = (e as { code?: number })?.code;
-        if (code === 4001) {
-          setError('Connection rejected in MetaMask.');
-        } else if (code === -32002) {
-          setError('MetaMask connection request already open — check your browser extension.');
-        } else {
-          setError(e instanceof Error ? e.message : 'Wallet connection rejected.');
-        }
+        setError(formatWalletError(e, 'Wallet connection rejected.'));
       } finally {
         setConnecting(false);
       }
@@ -255,14 +262,7 @@ export function useWallet(): WalletState {
       }
       return true;
     } catch (e) {
-      const code = (e as { code?: number })?.code;
-      setError(
-        code === 4001
-          ? 'Signature rejected in MetaMask.'
-          : e instanceof Error
-            ? e.message
-            : 'Session authorization failed.',
-      );
+      setError(formatWalletError(e, 'Session authorization failed.'));
       return false;
     } finally {
       setAuthorizing(false);

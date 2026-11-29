@@ -289,8 +289,18 @@ export function ExecuteBasketModal({
               )}
 
               {(wallet.error || submitError) && (
-                <div className="rounded-xl border border-[#F87171]/35 bg-[#F87171]/10 px-3.5 py-2.5 text-xs text-[#F87171]">
-                  {submitError || wallet.error}
+                <div className="overflow-hidden break-words rounded-xl border border-[#F87171]/35 bg-[#F87171]/10 px-3.5 py-2.5 text-xs leading-relaxed text-[#FCA5A5]">
+                  <p>{submitError || wallet.error}</p>
+                  {/deposit usdc/i.test(submitError || wallet.error || '') && (
+                    <a
+                      href="https://app.hyperliquid.xyz/trade"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#EAD29E] underline decoration-[#D4B475]/50 underline-offset-2 hover:text-[#FFF2D1]"
+                    >
+                      Deposit USDC on Hyperliquid ↗
+                    </a>
+                  )}
                 </div>
               )}
             </div>

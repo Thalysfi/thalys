@@ -587,17 +587,18 @@ export function ComposerView({
                             max={100}
                             value={item.weight}
                             aria-label={`${item.ticker} weight`}
+                            style={{ '--slider-pct': `${item.weight}%` } as React.CSSProperties}
                             onChange={(e) => updateWeight(item.ticker, Number(e.target.value))}
                             className="thalys-slider w-full"
                           />
-                          <div className="flex items-center rounded-lg border border-white/[0.08] bg-[#090B0F] px-2 py-1 font-mono text-xs">
+                          <div className="flex items-center rounded-lg border border-white/[0.08] bg-[#090B0F] px-2.5 py-1 font-mono text-xs transition focus-within:border-[#D4B475]/50">
                             <input
                               type="number"
                               min={0}
                               max={100}
                               value={item.weight}
                               onChange={(e) => updateWeight(item.ticker, Number(e.target.value))}
-                              className="w-9 bg-transparent text-right tabular-nums text-[#F3F1EC] focus:outline-none"
+                              className="w-8 bg-transparent text-right tabular-nums text-[#F3F1EC] focus:outline-none"
                             />
                             <span className="ml-0.5 text-[#98A1B2]">%</span>
                           </div>
@@ -684,7 +685,7 @@ export function ComposerView({
               </span>
             </div>
 
-            <div className="mt-3 flex items-center rounded-xl border border-white/[0.09] bg-[#090B0F] px-3 py-2.5">
+            <div className="mt-3 flex items-center rounded-xl border border-white/[0.09] bg-[#090B0F] px-3 py-2.5 transition focus-within:border-[#D4B475]/50">
               <span className="font-mono text-sm text-[#98A1B2]">$</span>
               <input
                 type="number"

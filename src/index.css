@@ -19,10 +19,14 @@
 
 @layer base {
   html {
+    color-scheme: dark;
     background-color: #07080A;
     color: #F5F3EE;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    overscroll-behavior-y: none;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(212, 180, 117, 0.28) #07080A;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -33,6 +37,18 @@
       radial-gradient(ellipse 75% 48% at 50% -8%, rgba(212, 180, 117, 0.09), transparent 62%),
       radial-gradient(ellipse 55% 38% at 85% 18%, rgba(52, 211, 153, 0.05), transparent 58%);
     min-height: 100vh;
+  }
+
+  /* Hide jarring light-mode browser number spinners across all numeric inputs */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
   }
 }
 
@@ -50,58 +66,90 @@
   -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, black 25%, transparent 100%);
 }
 
-/* Custom precision hairline scrollbar */
+/* Smooth edge fade for the 24/7 scrolling market tape */
+.thalys-tape-mask {
+  mask-image: linear-gradient(to right, transparent 0%, black 48px, black calc(100% - 48px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 48px, black calc(100% - 48px), transparent 100%);
+}
+
+/* Custom precision dark scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
   background: #07080A;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(212, 180, 117, 0.24);
   border-radius: 9999px;
+  border: 1px solid #07080A;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 180, 117, 0.55);
+  background: rgba(212, 180, 117, 0.56);
+}
+::-webkit-scrollbar-corner {
+  background: #07080A;
 }
 
-/* Precision Swiss-quant range slider */
+/* Tactile Swiss-quant weight slider with live gold progress fill */
 input[type="range"].thalys-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 4px;
+  height: 6px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.12);
+  background: linear-gradient(
+    to right,
+    #C59F59 0%,
+    #EAD29E var(--slider-pct, 0%),
+    rgba(255, 255, 255, 0.1) var(--slider-pct, 0%),
+    rgba(255, 255, 255, 0.1) 100%
+  );
   outline: none;
   cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+input[type="range"].thalys-slider:hover {
+  filter: brightness(1.08);
 }
 
 input[type="range"].thalys-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border-radius: 9999px;
-  background: #D4B475;
-  border: 2px solid #07080A;
-  box-shadow: 0 0 0 1px rgba(212, 180, 117, 0.6), 0 2px 8px rgba(0, 0, 0, 0.65);
-  transition: transform 0.14s ease, background-color 0.14s ease;
+  background: #F3E2BA;
+  border: 2.5px solid #090B0F;
+  box-shadow: 0 0 0 1.5px rgba(212, 180, 117, 0.8), 0 2px 10px rgba(0, 0, 0, 0.75);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, background-color 0.14s ease;
 }
 
 input[type="range"].thalys-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.18);
-  background: #EAD29E;
+  transform: scale(1.16);
+  background: #FFF2D1;
+  box-shadow: 0 0 0 4px rgba(212, 180, 117, 0.22), 0 2px 12px rgba(0, 0, 0, 0.85);
+}
+
+input[type="range"].thalys-slider:active::-webkit-slider-thumb {
+  transform: scale(1.22);
+  box-shadow: 0 0 0 6px rgba(212, 180, 117, 0.28), 0 2px 14px rgba(0, 0, 0, 0.9);
 }
 
 input[type="range"].thalys-slider::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border-radius: 9999px;
-  background: #D4B475;
-  border: 2px solid #07080A;
-  box-shadow: 0 0 0 1px rgba(212, 180, 117, 0.6);
-  transition: transform 0.14s ease;
+  background: #F3E2BA;
+  border: 2.5px solid #090B0F;
+  box-shadow: 0 0 0 1.5px rgba(212, 180, 117, 0.8), 0 2px 10px rgba(0, 0, 0, 0.75);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+input[type="range"].thalys-slider::-moz-range-thumb:hover {
+  transform: scale(1.16);
+  box-shadow: 0 0 0 4px rgba(212, 180, 117, 0.22);
 }
 
 /* Marquee animation for live 24/7 stock tape */

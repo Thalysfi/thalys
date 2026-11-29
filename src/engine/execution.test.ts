@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { EIP1193Provider } from 'viem';
 import type { AssetMarketCtx } from '../data/assets';
 import { isStrictMetaMask, sortAndSelectWallets } from '../data/hyperliquidExec';
+import { formatWalletError } from '../hooks/useWallet';
 import {
   buildClosePositionOrder,
   planBasketOrders,
@@ -209,5 +210,16 @@ describe('MetaMask EIP-6963 provider selection', () => {
     expect(sorted).toHaveLength(3);
     expect(preferred?.rdns).toBe('io.metamask');
     expect(sorted[0].provider).toBe(mmProv);
+  });
+
+  it('humanizes Hyperliquid deposit errors without overflowing raw 42-char addresses', () => {
+    const msg = formatWalletError(
+      new Error(
+        'Must deposit before performing actions. User: 0xd050446cc4a61ab3d511c028edd9526aae049c5a',
+      ),
+      'Failed',
+    );
+    expect(msg).toContain('Deposit USDC on Hyperliquid');
+    expect(msg).not.toContain('0xd050');
   });
 });

@@ -304,9 +304,9 @@ export function TopNav({
                 </div>
 
                 {wallet.error && (
-                  <p className="mt-2.5 rounded-lg border border-[#F87171]/30 bg-[#F87171]/10 px-2.5 py-1.5 text-[11px] text-[#F87171]">
-                    {wallet.error}
-                  </p>
+                  <div className="mt-2.5 overflow-hidden break-words rounded-lg border border-[#F87171]/30 bg-[#F87171]/10 px-3 py-2 text-[11px] leading-relaxed text-[#FCA5A5]">
+                    <p>{wallet.error}</p>
+                  </div>
                 )}
 
                 <p className="mt-3 text-[11px] leading-relaxed text-[#98A1B2]">
@@ -378,9 +378,20 @@ export function TopNav({
                 </dl>
 
                 {wallet.error && (
-                  <p className="mt-2.5 rounded-lg border border-[#F87171]/30 bg-[#F87171]/10 px-2.5 py-1.5 text-[11px] text-[#F87171]">
-                    {wallet.error}
-                  </p>
+                  <div className="mt-3 overflow-hidden break-words rounded-xl border border-[#F87171]/30 bg-[#F87171]/10 p-2.5 text-[11px] leading-relaxed text-[#FCA5A5]">
+                    <p>{wallet.error}</p>
+                    {/deposit usdc/i.test(wallet.error) && (
+                      <a
+                        href="https://app.hyperliquid.xyz/trade"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2 inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-[#EAD29E] underline decoration-[#D4B475]/50 underline-offset-2 hover:text-[#FFF2D1]"
+                      >
+                        Deposit USDC on Hyperliquid
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
                 )}
 
                 <div className="mt-4 space-y-2 border-t border-white/[0.07] pt-3">
@@ -499,7 +510,7 @@ export function TopNav({
       </div>
 
       {/* Trade.xyz-inspired 24/7 Live Market Tape */}
-      <div className="overflow-hidden border-t border-white/[0.05] bg-[#0A0C10]/90">
+      <div className="thalys-tape-mask overflow-hidden border-t border-white/[0.05] bg-[#0A0C10]/90">
         <div className="animate-tape flex w-max items-center gap-2 py-1.5">
           {[...tapeItems, ...tapeItems].map((item, idx) => {
             const pct = item.ctx?.change24hPct;

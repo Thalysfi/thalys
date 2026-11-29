@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #07080A;
+  --color-surface: #0E1015;
+  --color-surface-elevated: #141720;
+  --color-marble: #F3F1EC;
+  --color-slate-muted: #949BA8;
+  --color-slate-dim: #5F6673;
+  --color-gold: #D4B475;
+  --color-gold-bright: #E7CE98;
+  --color-emerald-ely: #34D399;
+  --color-coral-risk: #F87171;
+}
+
+@layer base {
+  html {
+    background-color: #07080A;
+    color: #F3F1EC;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(212, 180, 117, 0.065), transparent 65%),
+      radial-gradient(ellipse 60% 35% at 85% 15%, rgba(52, 211, 153, 0.035), transparent 60%);
+    min-height: 100vh;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom precision hairline scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #07080A;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 180, 117, 0.45);
+}
+
+/* Precision Swiss-quant range slider */
+input[type="range"].thalys-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.09);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].thalys-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #D4B475;
+  border: 2px solid #07080A;
+  box-shadow: 0 0 0 1px rgba(212, 180, 117, 0.5), 0 2px 8px rgba(0, 0, 0, 0.6);
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+
+input[type="range"].thalys-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+  background: #E7CE98;
+}
+
+input[type="range"].thalys-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #D4B475;
+  border: 2px solid #07080A;
+  box-shadow: 0 0 0 1px rgba(212, 180, 117, 0.5);
+  transition: transform 0.14s ease;
+}
+
+/* Marquee animation for live 24/7 stock tape */
+@keyframes tape-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-tape {
+  animation: tape-scroll 44s linear infinite;
+}
+.animate-tape:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tape {
+    animation: none;
+  }
+}

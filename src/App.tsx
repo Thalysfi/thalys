@@ -8,6 +8,7 @@ import { useWallet } from './hooks/useWallet';
 import { ComposerView } from './ui/ComposerView';
 import { DiscoverView } from './ui/DiscoverView';
 import { OverviewView } from './ui/OverviewView';
+import { QuantLabView } from './ui/QuantLabView';
 import { TopNav, type AppView } from './ui/TopNav';
 
 const SAVED_STORAGE_KEY = 'thalys_saved_baskets_v1';
@@ -186,6 +187,18 @@ export function App() {
               telemetry={telemetry}
               onSaveBasket={handleSaveBasket}
               wallet={wallet}
+            />
+          )}
+
+          {view === 'lab' && (
+            <QuantLabView
+              contexts={market.contexts}
+              candlesByTimeframe={market.candlesByTimeframe}
+              loadingCandles={market.loadingCandles}
+              ensureCandles={market.ensureCandles}
+              activeBasket={activeBasket}
+              onOpenComposer={handleOpenInComposer}
+              onAddTickerToBasket={handleSelectTickerFromTape}
             />
           )}
         </main>

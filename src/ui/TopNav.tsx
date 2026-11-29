@@ -42,7 +42,7 @@ function formatChainLabel(chainIdHex: string | null): string {
   return Number.isFinite(id) ? `Chain #${id}` : 'EVM Connected';
 }
 
-export type AppView = 'overview' | 'discover' | 'composer';
+export type AppView = 'overview' | 'discover' | 'composer' | 'lab';
 
 interface TopNavProps {
   view: AppView;
@@ -57,6 +57,7 @@ const NAV_ITEMS: Array<{ id: AppView; label: string; mobileLabel?: string }> = [
   { id: 'overview', label: 'Overview' },
   { id: 'discover', label: 'Discover' },
   { id: 'composer', label: 'ETF Composer', mobileLabel: 'Composer' },
+  { id: 'lab', label: 'Quant Lab', mobileLabel: 'Lab' },
 ];
 
 export function TopNav({
@@ -83,10 +84,11 @@ export function TopNav({
         <button
           type="button"
           onClick={() => onNavigate('overview')}
+          aria-label="Thalys Home"
           className="group flex shrink-0 items-center gap-1.5 text-left focus:outline-none sm:gap-2.5"
         >
           <BrandMark size={28} />
-          <span className="font-sans text-[13px] font-semibold tracking-[0.14em] text-[#F3F1EC] uppercase sm:text-[15px] sm:tracking-[0.2em]">
+          <span className="hidden font-sans text-[13px] font-semibold tracking-[0.14em] text-[#F3F1EC] uppercase min-[440px]:inline sm:text-[15px] sm:tracking-[0.2em]">
             Thalys
           </span>
         </button>

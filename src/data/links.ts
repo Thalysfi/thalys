@@ -28,7 +28,7 @@ export const THALYS_LINKS = {
     env.VITE_TOKEN_CONTRACT_ADDRESS,
     'Launching on Montra · Elysium 99901',
   ),
-  twitterUrl: cleanEnv(env.VITE_TWITTER_URL, 'https://x.com/thalysfi'),
+  twitterUrl: cleanEnv(env.VITE_TWITTER_URL, 'https://x.com/thalyshl'),
   telegramUrl: cleanEnv(env.VITE_TELEGRAM_URL, 'https://t.me/thalysfi'),
   docsUrl: cleanEnv(env.VITE_DOCS_URL, 'https://elysium.kinetiq.xyz/docs'),
   elysiumExplorerUrl: 'https://elysium.kinetiq.xyz',

@@ -275,7 +275,7 @@ export function ComposerView({
         markPx,
         meta,
       });
-      const builderAddr = THALYS_LINKS.hyperliquidBuilderAddress;
+      const builderAddr = wallet.activeBuilderAddress ?? '';
       const builder = /^0x[a-fA-F0-9]{40}$/.test(builderAddr)
         ? {
             b: builderAddr.toLowerCase() as `0x${string}`,
@@ -689,8 +689,8 @@ export function ComposerView({
               <span className="font-mono text-sm text-[#98A1B2]">$</span>
               <input
                 type="number"
-                min={100}
-                step={500}
+                min={20}
+                step={10}
                 aria-label="Simulated Capital USD"
                 value={capitalUsd}
                 onChange={(e) => setCapitalUsd(Math.max(0, Number(e.target.value)))}
@@ -700,7 +700,7 @@ export function ComposerView({
             </div>
 
             <div className="mt-2 grid grid-cols-4 gap-1.5 font-mono text-[11px]">
-              {[1_000, 10_000, 50_000, 100_000].map((amt) => (
+              {[25, 100, 1_000, 10_000].map((amt) => (
                 <button
                   key={amt}
                   type="button"

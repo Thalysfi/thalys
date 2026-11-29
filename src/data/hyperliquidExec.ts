@@ -206,6 +206,27 @@ export async function fetchUserElysiumBalances(
   }
 }
 
+/**
+ * Verifies whether the configured Hyperliquid Builder wallet meets Hyperliquid's official
+ * >= 100 USDC perpetuals equity requirement before attaching builder fees to live orders.
+ */
+export async function checkBuilderEligible(builder: string): Promise<boolean> {
+  if (!/^0x[a-fA-F0-9]{40}$/.test(builder)) return false;
+  try {
+    const r = await fetch(HL_INFO_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'clearinghouseState', user: builder.toLowerCase() }),
+    });
+    if (!r.ok) return false;
+    const data = (await r.json()) as RawClearinghouse;
+    const perpVal = Number(data.marginSummary?.accountValue ?? 0);
+    return Number.isFinite(perpVal) && perpVal >= 100;
+  } catch {
+    return false;
+  }
+}
+
 export async function checkBuilderFeeApproved(
   user: `0x${string}`,
   builder: string,
@@ -402,6 +423,7 @@ export async function addOrSwitchElysiumNetwork(): Promise<void> {
  */
 export async function authorizeNonCustodialSession(
   mainAddress: `0x${string}`,
+  activeBuilderAddress?: string | null,
 ): Promise<{ agentKey: `0x${string}`; agentAddress: `0x${string}`; builderApproved: boolean }> {
   const provider = getInjectedProvider();
   if (!provider) throw new Error('No browser wallet detected.');
@@ -417,8 +439,11 @@ export async function authorizeNonCustodialSession(
   });
 
   let builderApproved = true;
-  const builderAddr = THALYS_LINKS.hyperliquidBuilderAddress;
-  if (/^0x[a-fA-F0-9]{40}$/.test(builderAddr)) {
+  const builderAddr = activeBuilderAddress ?? '';
+  if (
+    /^0x[a-fA-F0-9]{40}$/.test(builderAddr) &&
+    builderAddr.toLowerCase() !== mainAddress.toLowerCase()
+  ) {
     const already = await checkBuilderFeeApproved(mainAddress, builderAddr);
     if (!already) {
       await mainClient.approveBuilderFee({

@@ -3,6 +3,7 @@ import type { EIP1193Provider } from 'viem';
 import {
   addOrSwitchElysiumNetwork,
   authorizeNonCustodialSession,
+  checkBuilderEligible,
   checkBuilderFeeApproved,
   fetchAssetExecutionMeta,
   fetchUserElysiumBalances,
@@ -29,6 +30,7 @@ export interface WalletState {
   authorizing: boolean;
   agentKey: `0x${string}` | null;
   builderFeeApproved: boolean;
+  activeBuilderAddress: string | null;
   error: string | null;
   hlAccount: HyperliquidAccountState | null;
   elysiumBalances: ElysiumWalletBalances;
@@ -73,6 +75,7 @@ export function useWallet(): WalletState {
   const [authorizing, setAuthorizing] = useState(false);
   const [agentKey, setAgentKey] = useState<`0x${string}` | null>(null);
   const [builderFeeApproved, setBuilderFeeApproved] = useState(false);
+  const [builderEligible, setBuilderEligible] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hlAccount, setHlAccount] = useState<HyperliquidAccountState | null>(null);
   const [elysiumBalances, setElysiumBalances] = useState<ElysiumWalletBalances>({
@@ -151,7 +154,7 @@ export function useWallet(): WalletState {
     };
   }, [address]);
 
-  // Load Hyperliquid & HIP-3 asset IDs once for instant order planning
+  // Load Hyperliquid & HIP-3 asset IDs + verify Treasury builder eligibility once per session
   useEffect(() => {
     let active = true;
     fetchAssetExecutionMeta()
@@ -159,22 +162,37 @@ export function useWallet(): WalletState {
         if (active) setExecMeta(meta);
       })
       .catch(() => {});
+    if (THALYS_LINKS.hyperliquidBuilderAddress) {
+      checkBuilderEligible(THALYS_LINKS.hyperliquidBuilderAddress)
+        .then((ok) => {
+          if (active) setBuilderEligible(ok);
+        })
+        .catch(() => {});
+    }
     return () => {
       active = false;
     };
   }, []);
+
+  const configuredBuilder = THALYS_LINKS.hyperliquidBuilderAddress || null;
+  const activeBuilderAddress =
+    configuredBuilder &&
+    builderEligible &&
+    (!address || address.toLowerCase() !== configuredBuilder.toLowerCase())
+      ? configuredBuilder
+      : null;
 
   const refreshAccount = useCallback(async () => {
     if (!address) return;
     const [hl, ely, bApproved] = await Promise.all([
       fetchUserHyperliquidAccount(address).catch(() => null),
       fetchUserElysiumBalances(address),
-      checkBuilderFeeApproved(address, THALYS_LINKS.hyperliquidBuilderAddress),
+      checkBuilderFeeApproved(address, activeBuilderAddress ?? ''),
     ]);
     if (hl) setHlAccount(hl);
     setElysiumBalances(ely);
     setBuilderFeeApproved(bApproved);
-  }, [address]);
+  }, [address, activeBuilderAddress]);
 
   useEffect(() => {
     if (!address) {
@@ -249,7 +267,7 @@ export function useWallet(): WalletState {
     setError(null);
     setAuthorizing(true);
     try {
-      const res = await authorizeNonCustodialSession(address);
+      const res = await authorizeNonCustodialSession(address, activeBuilderAddress);
       setAgentKey(res.agentKey);
       setBuilderFeeApproved(res.builderApproved);
       try {
@@ -267,7 +285,7 @@ export function useWallet(): WalletState {
     } finally {
       setAuthorizing(false);
     }
-  }, [address]);
+  }, [address, activeBuilderAddress]);
 
   const addElysiumChain = useCallback(async () => {
     setError(null);
@@ -295,6 +313,7 @@ export function useWallet(): WalletState {
     authorizing,
     agentKey,
     builderFeeApproved,
+    activeBuilderAddress,
     error,
     hlAccount,
     elysiumBalances,

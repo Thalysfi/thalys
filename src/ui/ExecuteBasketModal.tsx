@@ -53,10 +53,18 @@ export function ExecuteBasketModal({
         constituents: basket.constituents,
         contexts,
         execMeta: wallet.execMeta,
-        builderAddress: THALYS_LINKS.hyperliquidBuilderAddress || null,
+        builderAddress: wallet.activeBuilderAddress,
         builderFeeTenthsBps: THALYS_LINKS.hyperliquidBuilderFeeTenthsBps,
       }),
-    [capitalUsd, basket.mode, basket.constituents, slippageBps, contexts, wallet.execMeta],
+    [
+      capitalUsd,
+      basket.mode,
+      basket.constituents,
+      slippageBps,
+      contexts,
+      wallet.execMeta,
+      wallet.activeBuilderAddress,
+    ],
   );
 
   async function handleExecute() {
